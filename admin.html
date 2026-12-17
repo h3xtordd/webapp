@@ -3,16 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEXUS // ADMIN — Hardware Inventory & Fulfillment Console</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <title>NEXUS // ADMIN — Secured Hardware &amp; Fulfillment Console</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- =====================================================================
-       ADMIN AUTHENTICATION GATE
-       ===================================================================== -->
   <section class="login-gate" id="adminLoginGate">
     <div class="login-card">
       <div class="flex items-center justify-between">
@@ -20,39 +18,34 @@
           <span class="brand-mark">NX</span>
           <span>NEXUS <span class="brand-slash">//</span> ADMIN</span>
         </div>
-        <a href="index.html" class="text-xs text-secondary">← Storefront</a>
+        <a href="index.html" class="text-xs text-secondary">&larr; Storefront</a>
       </div>
 
-      <h1 style="font-size: 1.35rem; font-weight: 800; margin-top: 1.35rem;">Backend Command Console</h1>
-      <p class="text-sm text-secondary mt-1">Authenticate to manage hardware SKUs, upload product images, fulfill orders, and configure promo rebates.</p>
+      <h1 style="font-size: 1.35rem; font-weight: 800; margin-top: 1.35rem;">Restricted Command Console</h1>
+      <p class="text-sm text-secondary mt-1">Authorized personnel only. All sign-in attempts are rate-limited and cryptographically verified.</p>
 
-      <form id="adminLoginForm" class="flex mt-3" style="flex-direction: column; gap: 0.9rem;">
+      <form id="adminLoginForm" class="flex mt-3" style="flex-direction: column; gap: 0.9rem;" autocomplete="off">
         <div class="form-group">
-          <label class="form-label">Admin Email</label>
-          <input type="email" id="adminEmailInput" class="form-control text-mono" value="admin@nexustech.io" required />
+          <label class="form-label" for="adminEmailInput">Administrator Email</label>
+          <input type="email" id="adminEmailInput" class="form-control text-mono" placeholder="Enter administrator email" autocomplete="username" required />
         </div>
         <div class="form-group">
-          <label class="form-label">Password</label>
-          <input type="password" id="adminPassInput" class="form-control text-mono" value="admin123" required />
+          <label class="form-label" for="adminPassInput">Password</label>
+          <input type="password" id="adminPassInput" class="form-control text-mono" placeholder="Enter password" autocomplete="current-password" required />
         </div>
-        <button type="submit" class="btn btn-gradient w-full" style="padding-block: 0.75rem;">
-          Sign In to Admin Console
+        <button type="submit" class="btn btn-gradient w-full" id="adminLoginSubmitBtn" style="padding-block: 0.75rem;">
+          Authenticate Session
         </button>
       </form>
 
       <div class="mt-3" style="padding: 0.8rem; border-radius: var(--radius-sm); background: var(--bg-elevated); border: 1px solid var(--border-subtle);">
-        <div class="text-xs text-muted font-bold">DEFAULT CREDENTIALS (PRE-FILLED)</div>
-        <div class="text-xs text-mono mt-1">Email: <strong style="color:var(--accent-cyan);">admin@nexustech.io</strong></div>
-        <div class="text-xs text-mono">Pass: <strong style="color:var(--accent-cyan);">admin123</strong></div>
+        <div class="text-xs text-muted font-bold">SECURITY ENFORCEMENT ACTIVE</div>
+        <div class="text-xs text-secondary mt-1">PBKDF2-SHA256 (100k rounds) &bull; HMAC-HS256 Session Tokens &bull; Brute-Force Lockout &bull; 15m Idle Auto-Lock</div>
       </div>
     </div>
   </section>
 
-  <!-- =====================================================================
-       MAIN ADMIN APPLICATION SHELL
-       ===================================================================== -->
   <div class="admin-shell hidden" id="adminAppShell">
-    <!-- Sidebar -->
     <aside class="admin-sidebar">
       <div class="brand-logo">
         <span class="brand-mark">NX</span>
@@ -61,24 +54,24 @@
 
       <nav class="admin-nav" id="adminSidebarNav">
         <button class="admin-nav-btn active" data-tab="overview">
-          <span>📊</span>
+          <span>&#128202;</span>
           <span>Executive Overview</span>
         </button>
         <button class="admin-nav-btn" data-tab="products">
-          <span>📦</span>
-          <span>Products & Images</span>
+          <span>&#128230;</span>
+          <span>Products &amp; Images</span>
         </button>
         <button class="admin-nav-btn" data-tab="orders">
-          <span>🚚</span>
-          <span>Orders & Fulfillment</span>
+          <span>&#128666;</span>
+          <span>Orders &amp; Fulfillment</span>
         </button>
         <button class="admin-nav-btn" data-tab="coupons">
-          <span>🏷️</span>
+          <span>&#127991;</span>
           <span>Promo Rebate Codes</span>
         </button>
         <button class="admin-nav-btn" data-tab="system">
-          <span>⚙️</span>
-          <span>Database & Backup</span>
+          <span>&#128274;</span>
+          <span>Security &amp; Database</span>
         </button>
       </nav>
 
@@ -86,29 +79,27 @@
         <div style="padding: 0.75rem; border-radius: var(--radius-sm); background: var(--bg-elevated); border: 1px solid var(--border-subtle);">
           <div class="flex items-center gap-1 text-xs font-bold">
             <span class="status-dot"></span>
-            <span id="adminEngineBadge">Connecting...</span>
+            <span id="adminEngineBadge">Verifying...</span>
           </div>
-          <div class="text-xs text-muted mt-1" id="adminUserEmailLabel">admin@nexustech.io</div>
+          <div class="text-xs text-muted mt-1" id="adminUserEmailLabel"></div>
         </div>
-        <a href="index.html" class="btn btn-secondary btn-sm w-full">↗ View Live Storefront</a>
-        <button class="btn btn-danger btn-sm w-full" id="adminLogoutBtn">Sign Out</button>
+        <a href="index.html" class="btn btn-secondary btn-sm w-full">&#8599; View Live Storefront</a>
+        <button class="btn btn-danger btn-sm w-full" id="adminLogoutBtn">Lock &amp; Sign Out</button>
       </div>
     </aside>
 
-    <!-- Main Content Column -->
     <div class="admin-main">
       <header class="admin-topbar">
         <div>
           <h1 style="font-size: 1.15rem; font-weight: 800;" id="adminPageTitle">Executive Overview</h1>
         </div>
         <div class="flex items-center gap-2">
-          <button class="icon-btn" id="adminThemeToggleBtn" title="Toggle Dark / Light Theme">☀</button>
+          <button class="icon-btn" id="adminThemeToggleBtn" title="Toggle Dark / Light Theme">&#9728;</button>
           <button class="btn btn-primary btn-sm" id="topAddProductBtn">+ New Hardware SKU</button>
         </div>
       </header>
 
       <main class="admin-content">
-        <!-- TAB 1: OVERVIEW -->
         <section id="tab-overview" class="admin-tab-pane">
           <div class="kpi-grid" id="kpiGrid"></div>
 
@@ -122,7 +113,7 @@
 
             <div class="panel-card">
               <div class="panel-header">
-                <h2 style="font-size: 1rem; font-weight: 700;">Low-Stock Restock Alerts (≤ 8 Units)</h2>
+                <h2 style="font-size: 1rem; font-weight: 700;">Low-Stock Restock Alerts (&le; 8 Units)</h2>
               </div>
               <div style="padding: 1rem 1.35rem;" id="lowStockListContainer"></div>
             </div>
@@ -131,13 +122,12 @@
           <div class="panel-card">
             <div class="panel-header">
               <h2 style="font-size: 1rem; font-weight: 700;">Recent Customer Orders</h2>
-              <button class="btn btn-secondary btn-sm" id="jumpAllOrdersBtn">Manage All Orders →</button>
+              <button class="btn btn-secondary btn-sm" id="jumpAllOrdersBtn">Manage All Orders &rarr;</button>
             </div>
             <div class="table-responsive" id="recentOrdersTableWrap"></div>
           </div>
         </section>
 
-        <!-- TAB 2: PRODUCTS & IMAGE UPLOAD CRUD -->
         <section id="tab-products" class="admin-tab-pane hidden">
           <div class="panel-card">
             <div class="panel-header">
@@ -153,7 +143,6 @@
           </div>
         </section>
 
-        <!-- TAB 3: ORDERS & FULFILLMENT -->
         <section id="tab-orders" class="admin-tab-pane hidden">
           <div class="panel-card">
             <div class="panel-header">
@@ -174,7 +163,6 @@
           </div>
         </section>
 
-        <!-- TAB 4: PROMO CODES -->
         <section id="tab-coupons" class="admin-tab-pane hidden">
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem;">
             <div class="panel-card">
@@ -213,30 +201,53 @@
 
             <div class="panel-card">
               <div class="panel-header">
-                <h2 style="font-size: 1rem; font-weight: 700;">Active & Paused Codes</h2>
+                <h2 style="font-size: 1rem; font-weight: 700;">Active &amp; Paused Codes</h2>
               </div>
               <div class="table-responsive" id="adminCouponsTableWrap"></div>
             </div>
           </div>
         </section>
 
-        <!-- TAB 5: DATABASE & PORTABILITY -->
         <section id="tab-system" class="admin-tab-pane hidden">
-          <div class="panel-card" style="padding: 1.5rem;">
-            <h2 style="font-size: 1.1rem; font-weight: 800;">Dual-Mode Database & Git Portability</h2>
-            <p class="text-sm text-secondary mt-1">
-              Export your entire catalog, uploaded image references, orders, and coupons as a portable JSON snapshot, restore from a backup file, or reset the store to its factory seed dataset.
-            </p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.25rem;">
+            <div class="panel-card" style="padding: 1.5rem;">
+              <h2 style="font-size: 1.05rem; font-weight: 800;">Rotate Administrator Password</h2>
+              <p class="text-sm text-secondary mt-1">
+                Updating your password generates a new 100,000-iteration PBKDF2-SHA256 salt and immediately invalidates any older session tokens.
+              </p>
+              <form id="changeAdminPasswordForm" class="flex mt-3" style="flex-direction: column; gap: 0.85rem;">
+                <div class="form-group">
+                  <label class="form-label">Current Password *</label>
+                  <input type="password" name="currentPassword" class="form-control" required autocomplete="current-password" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">New Password (8+ Characters) *</label>
+                  <input type="password" name="newPassword" class="form-control" minlength="8" required autocomplete="new-password" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Confirm New Password *</label>
+                  <input type="password" name="confirmPassword" class="form-control" minlength="8" required autocomplete="new-password" />
+                </div>
+                <button type="submit" class="btn btn-primary">Update Admin Password</button>
+              </form>
+            </div>
 
-            <div class="flex gap-2 mt-3" style="flex-wrap: wrap;">
-              <button class="btn btn-primary" id="exportDbBtn">⬇ Export Store Backup (.json)</button>
+            <div class="panel-card" style="padding: 1.5rem;">
+              <h2 style="font-size: 1.05rem; font-weight: 800;">Database Backup &amp; Factory Reset</h2>
+              <p class="text-sm text-secondary mt-1">
+                Export an encrypted-ready JSON snapshot (excluding user password hashes), restore from a backup file, or reset catalog items to factory seed state.
+              </p>
 
-              <label class="btn btn-secondary" style="cursor: pointer;">
-                <span>⬆ Import Backup (.json)</span>
-                <input type="file" id="importDbFileInput" accept="application/json" class="hidden" />
-              </label>
+              <div class="flex gap-2 mt-3" style="flex-wrap: wrap;">
+                <button class="btn btn-primary" id="exportDbBtn">&darr; Export Store Backup (.json)</button>
 
-              <button class="btn btn-danger" id="factoryResetDbBtn">↺ Reset to Factory Seed Catalog</button>
+                <label class="btn btn-secondary" style="cursor: pointer;">
+                  <span>&uarr; Import Backup (.json)</span>
+                  <input type="file" id="importDbFileInput" accept="application/json" class="hidden" />
+                </label>
+
+                <button class="btn btn-danger" id="factoryResetDbBtn">&#8634; Reset to Factory Seed Catalog</button>
+              </div>
             </div>
           </div>
         </section>
@@ -244,32 +255,25 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       SHARED MODAL BACKDROP
-       ===================================================================== -->
   <div class="backdrop" id="adminBackdrop"></div>
 
-  <!-- =====================================================================
-       PRODUCT CREATE / EDIT + IMAGE UPLOAD MODAL
-       ===================================================================== -->
   <div class="modal-wrap" id="productEditorModal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-header">
         <h2 style="font-size: 1.15rem; font-weight: 800;" id="prodEditorTitle">Add New Hardware Product</h2>
-        <button class="icon-btn" data-close-admin-modal style="width: 34px; height: 34px;">✕</button>
+        <button class="icon-btn" data-close-admin-modal style="width: 34px; height: 34px;">&#10005;</button>
       </div>
       <div class="modal-body">
         <form id="productEditorForm" class="flex" style="flex-direction: column; gap: 1rem;">
           <input type="hidden" name="id" id="prodEditId" />
 
-          <!-- Image Upload & Studio Gallery Section -->
           <div style="padding: 1rem; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border-subtle);">
-            <label class="form-label">Product Studio Image (Upload File or Choose Bundled Asset)</label>
+            <label class="form-label">Product Studio Image (Verified Binary Upload up to 5MB)</label>
 
             <div class="upload-dropzone mt-1" id="imageDropzone">
               <input type="file" id="imageFileInput" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
-              <div class="text-sm font-bold">📁 Click or Drag & Drop Image Here to Upload</div>
-              <div class="text-xs text-muted mt-1">Saves directly to <code>assets/images/uploads/</code> on Live Backend or optimized Local DB</div>
+              <div class="text-sm font-bold">&#128193; Click or Drag &amp; Drop Image Here to Upload</div>
+              <div class="text-xs text-muted mt-1">Magic-byte verified PNG, JPG, WEBP, GIF &bull; Script execution disabled</div>
             </div>
 
             <div class="upload-preview-wrap">
@@ -280,7 +284,7 @@
               </div>
             </div>
 
-            <div class="text-xs text-muted mt-2">Or quick-pick a bundled Git repository studio image:</div>
+            <div class="text-xs text-muted mt-2">Or select a bundled repository studio asset:</div>
             <div class="preset-gallery" id="presetGallery"></div>
           </div>
 
@@ -329,7 +333,7 @@
 
           <div class="form-group">
             <label class="form-label">Short Card Summary *</label>
-            <input type="text" name="shortDesc" id="prodShortDescInput" class="form-control" required placeholder="16-inch 240Hz 4K OLED creator & gaming ultrabook..." />
+            <input type="text" name="shortDesc" id="prodShortDescInput" class="form-control" required placeholder="16-inch 240Hz 4K OLED creator &amp; gaming ultrabook..." />
           </div>
 
           <div class="form-group">
@@ -344,7 +348,7 @@
             </div>
             <div class="form-group">
               <label class="form-label">Configurator Variants (<code>Label | +Price</code> per line)</label>
-              <input type="text" id="prodOptionGroupInput" class="form-control" placeholder="Option Title (e.g. Memory & Storage)" style="margin-bottom: 0.35rem;" />
+              <input type="text" id="prodOptionGroupInput" class="form-control" placeholder="Option Title (e.g. Memory &amp; Storage)" style="margin-bottom: 0.35rem;" />
               <textarea id="prodOptionsTextarea" class="form-control text-mono" style="min-height: 76px; font-size: 0.78rem;" placeholder="32GB / 1TB SSD | 0&#10;64GB / 2TB SSD | 350"></textarea>
             </div>
           </div>
@@ -358,14 +362,11 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       ORDER INVOICE DETAIL MODAL
-       ===================================================================== -->
   <div class="modal-wrap" id="orderDetailModal" role="dialog" aria-modal="true">
     <div class="modal-card modal-md">
       <div class="modal-header">
         <h2 style="font-size: 1.1rem; font-weight: 800;" id="orderDetailTitle">Order Invoice</h2>
-        <button class="icon-btn" data-close-admin-modal style="width: 34px; height: 34px;">✕</button>
+        <button class="icon-btn" data-close-admin-modal style="width: 34px; height: 34px;">&#10005;</button>
       </div>
       <div class="modal-body" id="orderDetailBody"></div>
     </div>

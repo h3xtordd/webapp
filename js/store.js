@@ -1,6 +1,3 @@
-/**
- * NEXUS // TECH — Storefront Application Controller (js/store.js)
- */
 (function () {
   const CART_KEY = 'nexus_tech_cart_v1';
   const WISH_KEY = 'nexus_tech_wishlist_v1';
@@ -16,16 +13,15 @@
     maxPrice: 3000,
     inStockOnly: false,
     sortBy: 'featured',
-    viewMode: 'grid', // 'grid' | 'list'
+    viewMode: 'grid',
     cart: JSON.parse(localStorage.getItem(CART_KEY) || '[]'),
     wishlist: JSON.parse(localStorage.getItem(WISH_KEY) || '[]'),
     compareIds: [],
     appliedCoupon: null,
     activeModalProduct: null,
-    selectedOptions: {} // { optionIndex: choiceIndex }
+    selectedOptions: {}
   };
 
-  // Helpers
   function esc(str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;')
@@ -71,7 +67,6 @@
     renderCatalog();
   }
 
-  // Theme Initialization
   function initTheme() {
     const saved = localStorage.getItem(THEME_KEY) || 'dark';
     document.documentElement.setAttribute('data-theme', saved);
@@ -85,7 +80,6 @@
     showToast(`Switched to ${next === 'dark' ? 'OLED Dark' : 'High-Contrast Light'} theme`);
   }
 
-  // Overlays (Drawers & Modals)
   function closeAllOverlays() {
     document.getElementById('globalBackdrop')?.classList.remove('open');
     document.querySelectorAll('.drawer.open, .modal-wrap.open').forEach((el) => el.classList.remove('open'));
@@ -103,7 +97,6 @@
     document.getElementById(id)?.classList.add('open');
   }
 
-  // Category Strip
   function renderCategories() {
     const strip = document.getElementById('categoryStrip');
     if (!strip) return;
@@ -128,7 +121,6 @@
     strip.innerHTML = pills.join('');
   }
 
-  // Filtered & Sorted Products
   function getFilteredProducts() {
     const q = state.searchQuery.trim().toLowerCase();
     return state.products
@@ -167,7 +159,6 @@
     return 'pill-accent';
   }
 
-  // Render Catalog Grid
   function renderCatalog() {
     const grid = document.getElementById('catalogGrid');
     const summary = document.getElementById('catalogResultSummary');
@@ -204,30 +195,30 @@
             ? `<span class="text-xs font-bold" style="color: var(--danger);">Out of Stock</span>`
             : stock <= 8
             ? `<span class="text-xs font-bold" style="color: var(--warning);">Only ${stock} left</span>`
-            : `<span class="text-xs" style="color: var(--success);">● In Stock (${stock})</span>`;
+            : `<span class="text-xs" style="color: var(--success);">&#9679; In Stock (${stock})</span>`;
 
         return `
           <div class="product-card-wrap">
             <article class="product-card">
               <div class="product-media" data-open-product="${esc(p.id)}">
-                <img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.src='assets/images/prod-laptop.png'" />
+                <img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" />
                 <div class="product-badges">
                   ${p.badge ? `<span class="pill-badge ${getBadgeClass(p.badge)}">${esc(p.badge)}</span>` : ''}
                 </div>
                 <div class="product-quick-actions">
                   <button class="quick-circle-btn ${inWish ? 'wish-active' : ''}" data-toggle-wish="${esc(p.id)}" title="Save to Wishlist" aria-label="Wishlist">
-                    ♥
+                    &#9829;
                   </button>
                   <button class="quick-circle-btn ${inCompare ? 'active' : ''}" data-toggle-compare="${esc(p.id)}" title="Compare Specs" aria-label="Compare">
-                    ⇄
+                    &#8644;
                   </button>
                 </div>
               </div>
 
               <div class="product-body">
                 <div class="product-meta-top">
-                  <span>${esc(p.brand || 'NEXUS')} • ${esc(p.sku)}</span>
-                  <span style="color: var(--warning);">★ ${Number(p.rating || 5).toFixed(1)} (${Number(p.reviewCount || 0)})</span>
+                  <span>${esc(p.brand || 'NEXUS')} &bull; ${esc(p.sku)}</span>
+                  <span style="color: var(--warning);">&#9733; ${Number(p.rating || 5).toFixed(1)} (${Number(p.reviewCount || 0)})</span>
                 </div>
 
                 <h3 class="product-title" data-open-product="${esc(p.id)}">${esc(p.name)}</h3>
@@ -235,7 +226,7 @@
 
                 <div class="flex items-center justify-between mt-1">
                   ${stockTag}
-                  <button class="text-xs text-mono" style="color: var(--accent-cyan);" data-open-product="${esc(p.id)}">Configure →</button>
+                  <button class="text-xs text-mono" style="color: var(--accent-cyan);" data-open-product="${esc(p.id)}">Configure &rarr;</button>
                 </div>
 
                 <div class="product-footer">
@@ -278,7 +269,6 @@
     renderCatalog();
   }
 
-  // Product Detail & Interactive Spec Configurator Modal
   function openProductDetail(productId) {
     const prod = state.products.find((p) => p.id === productId);
     if (!prod) return;
@@ -357,19 +347,19 @@
           <div style="padding: 0.75rem 0; border-bottom: 1px solid var(--border-subtle);">
             <div class="flex items-center justify-between text-xs">
               <strong>${esc(r.author)}</strong>
-              <span class="text-muted">${esc(r.date)} • <span style="color: var(--warning);">${'★'.repeat(Number(r.rating) || 5)}</span></span>
+              <span class="text-muted">${esc(r.date)} &bull; <span style="color: var(--warning);">${'&#9733;'.repeat(Number(r.rating) || 5)}</span></span>
             </div>
             <p class="text-sm text-secondary mt-1">${esc(r.comment)}</p>
           </div>`
           )
           .join('')
-      : `<p class="text-sm text-muted mt-1">No reviews yet — be the first to benchmark this hardware.</p>`;
+      : `<p class="text-sm text-muted mt-1">No reviews yet &mdash; be the first to benchmark this hardware.</p>`;
 
     bodyEl.innerHTML = `
       <div class="detail-grid">
         <div>
           <div class="detail-image-stage">
-            <img src="${esc(prod.image)}" alt="${esc(prod.name)}" onerror="this.src='assets/images/prod-laptop.png'" />
+            <img src="${esc(prod.image)}" alt="${esc(prod.name)}" />
           </div>
           <div class="mt-3">
             <h4 class="form-label">Technical Specifications</h4>
@@ -380,7 +370,7 @@
         <div class="flex" style="flex-direction: column;">
           <div class="flex items-center gap-2">
             ${prod.badge ? `<span class="pill-badge ${getBadgeClass(prod.badge)}">${esc(prod.badge)}</span>` : ''}
-            <span class="text-xs" style="color: var(--warning);">★ ${Number(prod.rating || 5).toFixed(1)} (${Number(prod.reviewCount || 0)} verified ratings)</span>
+            <span class="text-xs" style="color: var(--warning);">&#9733; ${Number(prod.rating || 5).toFixed(1)} (${Number(prod.reviewCount || 0)} verified ratings)</span>
           </div>
 
           <h2 style="font-size: 1.55rem; font-weight: 800; margin-top: 0.5rem; line-height: 1.2;">${esc(prod.name)}</h2>
@@ -396,7 +386,7 @@
                 <div class="text-xs text-secondary">${esc(variantLabel)}</div>
               </div>
               <div class="text-xs font-bold" style="color: ${stock > 0 ? 'var(--success)' : 'var(--danger)'};">
-                ${stock > 0 ? `● ${stock} Units Ready` : 'Out of Stock'}
+                ${stock > 0 ? `&#9679; ${stock} Units Ready` : 'Out of Stock'}
               </div>
             </div>
 
@@ -404,13 +394,12 @@
               <button class="btn btn-gradient w-full" id="modalAddConfiguredBtn" ${stock <= 0 ? 'disabled' : ''}>
                 ${stock <= 0 ? 'Currently Out of Stock' : 'Add Configured Build to Cart'}
               </button>
-              <button class="btn btn-secondary" id="modalCompareToggleBtn" title="Add to Compare">⇄</button>
+              <button class="btn btn-secondary" id="modalCompareToggleBtn" title="Add to Compare">&#8644;</button>
             </div>
           </div>
 
-          <!-- Customer Reviews & Review Form -->
           <div class="mt-3">
-            <h4 class="form-label">Customer Benchmarks & Reviews (${reviews.length})</h4>
+            <h4 class="form-label">Customer Benchmarks &amp; Reviews (${reviews.length})</h4>
             <div style="max-height: 190px; overflow-y: auto; margin-top: 0.35rem;">
               ${reviewsHtml}
             </div>
@@ -420,11 +409,11 @@
               <div class="flex gap-1 mt-1">
                 <input type="text" name="author" class="form-control" placeholder="Your Name" required style="flex: 1;" value="${esc(NexusAPI.getCurrentUser()?.name || '')}" />
                 <select name="rating" class="form-control" style="width: 115px;">
-                  <option value="5">★★★★★ (5)</option>
-                  <option value="4">★★★★☆ (4)</option>
-                  <option value="3">★★★☆☆ (3)</option>
-                  <option value="2">★★☆☆☆ (2)</option>
-                  <option value="1">★☆☆☆☆ (1)</option>
+                  <option value="5">&#9733;&#9733;&#9733;&#9733;&#9733; (5)</option>
+                  <option value="4">&#9733;&#9733;&#9733;&#9733;&#9734; (4)</option>
+                  <option value="3">&#9733;&#9733;&#9733;&#9734;&#9734; (3)</option>
+                  <option value="2">&#9733;&#9733;&#9734;&#9734;&#9734; (2)</option>
+                  <option value="1">&#9733;&#9734;&#9734;&#9734;&#9734; (1)</option>
                 </select>
               </div>
               <div class="flex gap-1 mt-1">
@@ -437,7 +426,6 @@
       </div>
     `;
 
-    // Bind Option Choice Chips
     bodyEl.querySelectorAll('[data-opt-idx]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const oIdx = Number(btn.getAttribute('data-opt-idx'));
@@ -447,7 +435,6 @@
       });
     });
 
-    // Bind Add Configured Item
     document.getElementById('modalAddConfiguredBtn')?.addEventListener('click', () => {
       addToCart(prod, variantLabel, finalPrice);
       openDrawer('cartDrawer');
@@ -457,7 +444,6 @@
       toggleCompare(prod.id);
     });
 
-    // Bind Add Review
     document.getElementById('addReviewForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -479,7 +465,6 @@
     });
   }
 
-  // Cart Operations
   function addToCart(prod, variant = '', customPrice = null) {
     const stock = Number(prod.stock) || 0;
     if (stock <= 0) {
@@ -555,7 +540,7 @@
 
     if (shipBanner) {
       if (subtotal >= 500) {
-        shipBanner.innerHTML = `<span style="color: var(--success); font-weight: 700;">✓ Unlocked FREE Express Air Shipping!</span>`;
+        shipBanner.innerHTML = `<span style="color: var(--success); font-weight: 700;">&#10003; Unlocked FREE Express Air Shipping!</span>`;
       } else {
         const diff = fmtMoney(500 - subtotal);
         shipBanner.innerHTML = `Add <strong>${diff}</strong> more to unlock <strong>FREE Express Air Shipping</strong>.`;
@@ -579,20 +564,20 @@
         .map(
           (item, idx) => `
           <div class="cart-item">
-            <img src="${esc(item.image)}" alt="${esc(item.name)}" onerror="this.src='assets/images/prod-laptop.png'" />
+            <img src="${esc(item.image)}" alt="${esc(item.name)}" />
             <div style="flex: 1; min-width: 0;">
               <div class="font-bold text-sm" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(item.name)}</div>
               <div class="text-xs text-muted">${esc(item.variant)}</div>
               <div class="flex items-center justify-between mt-1">
                 <div class="qty-stepper">
-                  <button type="button" data-cart-dec="${idx}">−</button>
+                  <button type="button" data-cart-dec="${idx}">&minus;</button>
                   <span>${item.qty}</span>
                   <button type="button" data-cart-inc="${idx}">+</button>
                 </div>
                 <span class="text-mono font-bold text-sm">${fmtMoney(item.price * item.qty)}</span>
               </div>
             </div>
-            <button type="button" class="text-muted text-xs" data-cart-rm="${idx}" title="Remove">✕</button>
+            <button type="button" class="text-muted text-xs" data-cart-rm="${idx}" title="Remove">&#10005;</button>
           </div>`
         )
         .join('');
@@ -601,7 +586,7 @@
     const activeCouponBadge = document.getElementById('activeCouponBadge');
     if (activeCouponBadge) {
       activeCouponBadge.innerHTML = state.appliedCoupon
-        ? `<span style="color: var(--success);">✓ Code <strong>${esc(state.appliedCoupon.code)}</strong> active (${esc(state.appliedCoupon.description || 'Discount applied')}) <button type="button" id="removeCouponBtn" style="text-decoration:underline; margin-left:4px;">Remove</button></span>`
+        ? `<span style="color: var(--success);">&#10003; Code <strong>${esc(state.appliedCoupon.code)}</strong> active (${esc(state.appliedCoupon.description || 'Discount applied')}) <button type="button" id="removeCouponBtn" style="text-decoration:underline; margin-left:4px;">Remove</button></span>`
         : '';
       document.getElementById('removeCouponBtn')?.addEventListener('click', () => {
         state.appliedCoupon = null;
@@ -620,7 +605,6 @@
     document.getElementById('cartTotalVal').textContent = fmtMoney(Math.max(0, subtotal - discount));
   }
 
-  // Wishlist Operations
   function toggleWishlist(productId) {
     const idx = state.wishlist.indexOf(productId);
     if (idx === -1) {
@@ -647,7 +631,7 @@
       .filter(Boolean);
 
     if (items.length === 0) {
-      container.innerHTML = `<p class="text-sm text-muted" style="text-align:center; padding: 2.5rem 1rem;">No saved hardware yet. Click ♥ on any product card to bookmark it.</p>`;
+      container.innerHTML = `<p class="text-sm text-muted" style="text-align:center; padding: 2.5rem 1rem;">No saved hardware yet. Click &#9829; on any product card to bookmark it.</p>`;
       return;
     }
 
@@ -655,7 +639,7 @@
       .map(
         (p) => `
         <div class="cart-item">
-          <img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.src='assets/images/prod-laptop.png'" />
+          <img src="${esc(p.image)}" alt="${esc(p.name)}" />
           <div style="flex:1;">
             <div class="font-bold text-sm">${esc(p.name)}</div>
             <div class="text-mono text-sm mt-1">${fmtMoneyShort(p.price)}</div>
@@ -669,7 +653,6 @@
       .join('');
   }
 
-  // Product Comparison
   function toggleCompare(productId) {
     const idx = state.compareIds.indexOf(productId);
     if (idx !== -1) {
@@ -726,11 +709,11 @@
             </tr>
             <tr>
               <td class="text-muted">Brand / SKU</td>
-              ${prods.map((p) => `<td class="text-mono text-xs">${esc(p.brand)} • ${esc(p.sku)}</td>`).join('')}
+              ${prods.map((p) => `<td class="text-mono text-xs">${esc(p.brand)} &bull; ${esc(p.sku)}</td>`).join('')}
             </tr>
             <tr>
               <td class="text-muted">Rating</td>
-              ${prods.map((p) => `<td style="color:var(--warning);">★ ${Number(p.rating || 5).toFixed(1)} (${p.reviewCount || 0})</td>`).join('')}
+              ${prods.map((p) => `<td style="color:var(--warning);">&#9733; ${Number(p.rating || 5).toFixed(1)} (${p.reviewCount || 0})</td>`).join('')}
             </tr>
             ${allSpecKeys
               .map(
@@ -756,7 +739,6 @@
     openModal('compareModal');
   }
 
-  // Frictionless Checkout Flow
   function openCheckoutModal() {
     if (state.cart.length === 0) return;
     const user = NexusAPI.getCurrentUser();
@@ -785,8 +767,8 @@
 
     body.innerHTML = `
       <div class="flex items-center justify-between" style="margin-bottom: 1rem;">
-        <span class="text-xs text-secondary">Complete your dispatch & payment details below.</span>
-        <button type="button" class="btn btn-secondary btn-sm" id="fillDemoCheckoutBtn">⚡ Auto-Fill Demo Details</button>
+        <span class="text-xs text-secondary">Complete your dispatch &amp; payment details below.</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="fillDemoCheckoutBtn">Auto-Fill Sample Address</button>
       </div>
 
       <form id="checkoutForm" class="flex" style="flex-direction: column; gap: 0.9rem;">
@@ -816,7 +798,7 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Delivery Street Address, City & Postal Code *</label>
+          <label class="form-label">Delivery Street Address, City &amp; Postal Code *</label>
           <input type="text" name="address" class="form-control" required placeholder="742 Evergreen Terrace, Suite 4B, Seattle, WA 98101" />
         </div>
 
@@ -825,15 +807,15 @@
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem;">
             <label class="choice-chip active" style="display:flex; align-items:center; gap:0.45rem; cursor:pointer;">
               <input type="radio" name="paymentMethod" value="card" checked />
-              <span>💳 Credit / Debit</span>
+              <span>Credit / Debit</span>
             </label>
             <label class="choice-chip" style="display:flex; align-items:center; gap:0.45rem; cursor:pointer;">
               <input type="radio" name="paymentMethod" value="qr" />
-              <span>📱 Instant QR Pay</span>
+              <span>Instant QR Pay</span>
             </label>
             <label class="choice-chip" style="display:flex; align-items:center; gap:0.45rem; cursor:pointer;">
               <input type="radio" name="paymentMethod" value="cod" />
-              <span>📦 Cash on Delivery</span>
+              <span>Cash on Delivery</span>
             </label>
           </div>
         </div>
@@ -841,14 +823,13 @@
         <div id="checkoutTotalsSummary" style="padding: 1rem; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border-subtle);"></div>
 
         <button type="submit" class="btn btn-gradient w-full" id="placeOrderSubmitBtn" style="padding-block: 0.85rem; font-size: 1rem;">
-          Authorize & Place Hardware Order
+          Authorize &amp; Place Hardware Order
         </button>
       </form>
     `;
 
     renderFormSummary();
 
-    // Payment chip highlight
     body.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
       radio.addEventListener('change', () => {
         body.querySelectorAll('input[name="paymentMethod"]').forEach((r) => r.closest('label')?.classList.toggle('active', r.checked));
@@ -874,10 +855,9 @@
       const btn = document.getElementById('placeOrderSubmitBtn');
       if (btn) {
         btn.disabled = true;
-        btn.textContent = 'Processing Encrypted Order...';
+        btn.textContent = 'Verifying Pricing & Stock...';
       }
       const fd = new FormData(e.target);
-      const totals = computeCartTotals(shippingMethod);
 
       try {
         const createdOrder = await NexusAPI.createOrder({
@@ -890,16 +870,13 @@
           shippingMethod,
           paymentMethod: fd.get('paymentMethod'),
           couponCode: state.appliedCoupon ? state.appliedCoupon.code : '',
-          ...totals,
           items: state.cart.map(({ key, ...rest }) => rest)
         });
 
-        // Remember recent order IDs locally
         const recent = JSON.parse(localStorage.getItem(RECENT_ORDERS_KEY) || '[]');
         recent.unshift(createdOrder.id);
         localStorage.setItem(RECENT_ORDERS_KEY, JSON.stringify(recent.slice(0, 10)));
 
-        // Refresh products stock
         state.products = await NexusAPI.getProducts();
         state.cart = [];
         state.appliedCoupon = null;
@@ -909,9 +886,9 @@
         if (title) title.textContent = 'Order Confirmed // Dispatch Scheduled';
         body.innerHTML = `
           <div style="text-align: center; padding: 1rem 0.5rem;">
-            <div style="width: 58px; height: 58px; border-radius: 50%; background: var(--success-bg); color: var(--success); display: grid; place-items: center; margin: 0 auto; font-size: 1.6rem; font-weight: 800;">✓</div>
+            <div style="width: 58px; height: 58px; border-radius: 50%; background: var(--success-bg); color: var(--success); display: grid; place-items: center; margin: 0 auto; font-size: 1.6rem; font-weight: 800;">&#10003;</div>
             <h3 style="font-size: 1.35rem; font-weight: 800; margin-top: 0.9rem;">Thank you, ${esc(createdOrder.customer.name)}!</h3>
-            <p class="text-sm text-secondary mt-1">Your order has been logged in our fulfillment system and stock has been reserved.</p>
+            <p class="text-sm text-secondary mt-1">Your order totals were verified server-side and stock has been reserved.</p>
 
             <div class="mt-3" style="padding: 1rem; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border-accent); text-align: left;">
               <div class="flex justify-between items-center">
@@ -919,12 +896,11 @@
                 <span class="pill-badge pill-info">${esc(createdOrder.status)}</span>
               </div>
               <div class="text-mono font-bold mt-1" style="font-size: 1.3rem; color: var(--accent-cyan);">${esc(createdOrder.id)}</div>
-              <div class="text-xs text-secondary mt-1">Total Charged: <strong>${fmtMoney(createdOrder.total)}</strong> • Ship to: ${esc(createdOrder.customer.address)}</div>
+              <div class="text-xs text-secondary mt-1">Total Charged: <strong>${fmtMoney(createdOrder.total)}</strong> &bull; Ship to: ${esc(createdOrder.customer.address)}</div>
             </div>
 
             <div class="flex justify-center gap-2 mt-3" style="flex-wrap: wrap;">
               <button class="btn btn-primary" id="trackThisNewOrderBtn">Track Live Status</button>
-              <a href="admin.html" class="btn btn-secondary">View in Admin Console</a>
               <button class="btn btn-ghost" data-close-overlay>Continue Shopping</button>
             </div>
           </div>
@@ -947,7 +923,6 @@
     openModal('checkoutModal');
   }
 
-  // Order Tracking Lookup
   async function openOrderTracker(prefillId = '') {
     openModal('trackModal');
     const input = document.getElementById('trackOrderIdInput');
@@ -958,6 +933,7 @@
       const recent = JSON.parse(localStorage.getItem(RECENT_ORDERS_KEY) || '[]');
       const user = NexusAPI.getCurrentUser();
       if (user?.email) {
+        if (input) input.value = user.email;
         await runOrderLookup(user.email);
       } else if (recent[0] && input) {
         input.value = recent[0];
@@ -1002,7 +978,7 @@
 
           const timelineHtml =
             o.status === 'Cancelled'
-              ? `<div class="text-xs font-bold mt-2" style="color: var(--danger);">✕ This order was cancelled and stock restored.</div>`
+              ? `<div class="text-xs font-bold mt-2" style="color: var(--danger);">&#10005; This order was cancelled and stock restored.</div>`
               : `<div style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-top: 0.9rem;">
                   ${steps
                     .map(
@@ -1029,7 +1005,7 @@
                 ${(o.items || [])
                   .map(
                     (it) => `<div class="flex justify-between text-xs mt-1">
-                      <span>${it.qty}× ${esc(it.name)} <span class="text-muted">(${esc(it.variant || '')})</span></span>
+                      <span>${it.qty}&times; ${esc(it.name)} <span class="text-muted">(${esc(it.variant || '')})</span></span>
                       <span class="text-mono">${fmtMoney(it.price * it.qty)}</span>
                     </div>`
                   )
@@ -1048,7 +1024,6 @@
     }
   }
 
-  // Customer Account Modal
   function openAccountModal(mode = 'login') {
     const user = NexusAPI.getCurrentUser();
     const body = document.getElementById('accountModalBody');
@@ -1104,19 +1079,11 @@
           <input type="email" name="email" class="form-control" required placeholder="alex.mercer@example.com" />
         </div>
         <div class="form-group">
-          <label class="form-label">Password</label>
-          <input type="password" name="password" class="form-control" required placeholder="••••••••" />
+          <label class="form-label">Password ${isReg ? '(8+ Characters)' : ''}</label>
+          <input type="password" name="password" class="form-control" ${isReg ? 'minlength="8"' : ''} required placeholder="Enter password" />
         </div>
         <button type="submit" class="btn btn-primary w-full">${isReg ? 'Create Account' : 'Sign In'}</button>
       </form>
-
-      ${
-        !isReg
-          ? `<button type="button" class="btn btn-secondary btn-sm w-full mt-2" id="demoCustomerLoginBtn">
-              ⚡ Instant Demo Sign-In (alex.mercer@example.com)
-            </button>`
-          : ''
-      }
 
       <div class="text-center text-xs text-secondary mt-3" style="text-align: center;">
         ${
@@ -1129,17 +1096,6 @@
 
     document.getElementById('switchToRegBtn')?.addEventListener('click', () => openAccountModal('register'));
     document.getElementById('switchToLoginBtn')?.addEventListener('click', () => openAccountModal('login'));
-
-    document.getElementById('demoCustomerLoginBtn')?.addEventListener('click', async () => {
-      try {
-        const u = await NexusAPI.login('alex.mercer@example.com', 'password123');
-        updateUserHeaderState();
-        closeAllOverlays();
-        showToast(`Welcome back, ${u.name}!`, 'success');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    });
 
     document.getElementById('customerAuthForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1167,7 +1123,6 @@
     }
   }
 
-  // Live Instant Search Dropdown
   function renderSearchDropdown(query) {
     const dropdown = document.getElementById('searchDropdown');
     if (!dropdown) return;
@@ -1188,10 +1143,10 @@
         .map(
           (p) => `
           <div class="search-result-item" data-search-pick="${esc(p.id)}">
-            <img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.src='assets/images/prod-laptop.png'" />
+            <img src="${esc(p.image)}" alt="${esc(p.name)}" />
             <div style="flex:1; min-width:0;">
               <div class="font-bold text-sm" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.name)}</div>
-              <div class="text-xs text-muted text-mono">${esc(p.brand)} • ${esc(p.sku)}</div>
+              <div class="text-xs text-muted text-mono">${esc(p.brand)} &bull; ${esc(p.sku)}</div>
             </div>
             <span class="text-mono font-bold text-sm">${fmtMoneyShort(p.price)}</span>
           </div>`
@@ -1201,7 +1156,6 @@
     dropdown.classList.add('open');
   }
 
-  // Promo Countdown Ticker
   function startCountdown() {
     const el = document.getElementById('promoCountdown');
     if (!el) return;
@@ -1215,12 +1169,20 @@
     }, 1000);
   }
 
-  // Bind Global Events
   function bindEvents() {
-    // Theme Toggle
+    document.addEventListener(
+      'error',
+      (e) => {
+        if (e.target && e.target.tagName === 'IMG' && !e.target.dataset.fallbackApplied) {
+          e.target.dataset.fallbackApplied = '1';
+          e.target.src = 'assets/images/prod-laptop.png';
+        }
+      },
+      true
+    );
+
     document.getElementById('themeToggleBtn')?.addEventListener('click', toggleTheme);
 
-    // Close overlays
     document.getElementById('globalBackdrop')?.addEventListener('click', closeAllOverlays);
     document.querySelectorAll('[data-close-overlay]').forEach((btn) => btn.addEventListener('click', closeAllOverlays));
     document.addEventListener('keydown', (e) => {
@@ -1234,7 +1196,6 @@
       }
     });
 
-    // Header Drawers & Modals
     document.getElementById('cartDrawerBtn')?.addEventListener('click', () => openDrawer('cartDrawer'));
     document.getElementById('wishlistDrawerBtn')?.addEventListener('click', () => openDrawer('wishlistDrawer'));
     document.getElementById('openTrackModalBtn')?.addEventListener('click', () => openOrderTracker());
@@ -1242,7 +1203,6 @@
     document.getElementById('accountBtn')?.addEventListener('click', () => openAccountModal());
     document.getElementById('footerAccountBtn')?.addEventListener('click', () => openAccountModal());
 
-    // Hero CTA & Promo Code Copy
     document.getElementById('heroInspectFlagshipBtn')?.addEventListener('click', () => {
       const blade = state.products.find((p) => p.id === 'prod-nx-blade16') || state.products[0];
       if (blade) openProductDetail(blade.id);
@@ -1258,7 +1218,6 @@
       });
     });
 
-    // Search Input
     const searchInput = document.getElementById('globalSearchInput');
     searchInput?.addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
@@ -1280,7 +1239,6 @@
       }
     });
 
-    // Category Strip Delegation
     document.getElementById('categoryStrip')?.addEventListener('click', (e) => {
       const pill = e.target.closest('[data-cat]');
       if (!pill) return;
@@ -1289,7 +1247,6 @@
       renderCatalog();
     });
 
-    // Footer Category Links
     document.querySelectorAll('[data-footer-cat]').forEach((link) => {
       link.addEventListener('click', () => {
         state.selectedCategory = link.getAttribute('data-footer-cat');
@@ -1298,7 +1255,6 @@
       });
     });
 
-    // Toolbar Filters
     document.getElementById('priceRangeInput')?.addEventListener('input', (e) => {
       state.maxPrice = Number(e.target.value);
       const lbl = document.getElementById('priceRangeLabel');
@@ -1330,7 +1286,6 @@
       renderCatalog();
     });
 
-    // Catalog Card Delegation
     document.getElementById('catalogGrid')?.addEventListener('click', (e) => {
       const wishBtn = e.target.closest('[data-toggle-wish]');
       if (wishBtn) {
@@ -1357,7 +1312,6 @@
       }
     });
 
-    // Compare Modal Quick Add & Dock Buttons
     document.getElementById('openCompareModalBtn')?.addEventListener('click', openCompareModal);
     document.getElementById('clearCompareBtn')?.addEventListener('click', () => {
       state.compareIds = [];
@@ -1372,7 +1326,6 @@
       }
     });
 
-    // Wishlist Drawer Delegation
     document.getElementById('wishlistItemsContainer')?.addEventListener('click', (e) => {
       const moveBtn = e.target.closest('[data-wish-move]');
       if (moveBtn) {
@@ -1388,7 +1341,6 @@
       if (rmBtn) toggleWishlist(rmBtn.getAttribute('data-toggle-wish'));
     });
 
-    // Cart Drawer Delegation
     document.getElementById('cartItemsContainer')?.addEventListener('click', (e) => {
       const inc = e.target.closest('[data-cart-inc]');
       if (inc) {
@@ -1420,7 +1372,6 @@
       }
     });
 
-    // Apply Promo Code
     document.getElementById('applyCouponBtn')?.addEventListener('click', () => {
       const code = (document.getElementById('couponInput')?.value || '').trim().toUpperCase();
       if (!code) return;
@@ -1439,10 +1390,8 @@
       showToast(`Applied promo code ${found.code}!`, 'success');
     });
 
-    // Checkout Trigger
     document.getElementById('proceedCheckoutBtn')?.addEventListener('click', openCheckoutModal);
 
-    // Order Lookup Form & Demo Order Buttons
     document.getElementById('orderLookupForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
       runOrderLookup(document.getElementById('trackOrderIdInput')?.value);
@@ -1457,7 +1406,6 @@
       });
     });
 
-    // Newsletter
     document.getElementById('newsletterForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
       e.target.reset();
@@ -1465,13 +1413,13 @@
     });
   }
 
-  // Bootstrap Application
   async function bootstrapApp() {
     initTheme();
     bindEvents();
     startCountdown();
 
     try {
+      await NexusAPI.verifySession();
       const data = await NexusAPI.bootstrap();
       state.categories = data.categories || [];
       state.products = data.products || [];
@@ -1486,7 +1434,6 @@
       renderCart();
       renderWishlist();
     } catch (err) {
-      console.error('Bootstrap error:', err);
       showToast('Error initializing catalog: ' + err.message, 'error');
     }
   }

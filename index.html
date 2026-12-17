@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEXUS // TECH — Next-Gen Hardware & Precision Electronics</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <title>NEXUS // TECH — Next-Gen Hardware &amp; Precision Electronics</title>
   <meta name="description" content="Flagship laptops, GPUs, QD-OLED displays, custom Hall-Effect keyboards, and titanium mobile hardware." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,9 +12,6 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- =====================================================================
-       STICKY COMMAND HEADER
-       ===================================================================== -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand-logo" aria-label="NEXUS TECH Home">
@@ -21,7 +19,6 @@
         <span>NEXUS <span class="brand-slash">//</span> TECH</span>
       </a>
 
-      <!-- Live Search with Instant Preview -->
       <div class="search-wrapper">
         <div class="search-input-box">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
@@ -34,7 +31,6 @@
         <div class="search-dropdown" id="searchDropdown" role="listbox"></div>
       </div>
 
-      <!-- Actions -->
       <div class="header-actions">
         <button class="btn btn-secondary btn-sm" id="openTrackModalBtn" title="Track an Order">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -95,14 +91,10 @@
     </div>
   </header>
 
-  <!-- =====================================================================
-       BENTO HERO SHOWCASE
-       ===================================================================== -->
   <main>
     <section class="bento-section">
       <div class="container">
         <div class="bento-grid">
-          <!-- Main 2x2 Flagship Card -->
           <article class="bento-card bento-hero-main">
             <img src="assets/images/hero-setup.png" alt="Nexus Flagship Desk Setup" class="bento-hero-bg" />
             <div class="bento-hero-overlay"></div>
@@ -132,14 +124,13 @@
             </div>
           </article>
 
-          <!-- Top Side Bento: Active Promo Codes -->
           <article class="bento-card bento-side-top">
             <div>
               <div class="flex items-center justify-between">
                 <span class="pill-badge pill-warning">BUILDER REBATE</span>
                 <span class="text-mono text-xs text-muted" id="promoCountdown">ENDS IN 14:42:19</span>
               </div>
-              <h2 style="font-size: 1.3rem; font-weight: 800; margin-top: 0.75rem;">Instant 10% – 20% Off</h2>
+              <h2 style="font-size: 1.3rem; font-weight: 800; margin-top: 0.75rem;">Instant 10% &ndash; 20% Off</h2>
               <p class="text-sm text-secondary mt-1">
                 Apply code <strong class="text-mono" style="color: var(--accent-cyan);">NEXUS10</strong> on orders $100+ or <strong class="text-mono" style="color: var(--accent-cyan);">VIP20</strong> on $1,500+ builds.
               </p>
@@ -150,7 +141,6 @@
             </div>
           </article>
 
-          <!-- Bottom Side Bento: Telemetry & Architecture Status -->
           <article class="bento-card bento-side-bottom">
             <div>
               <div class="flex items-center justify-between">
@@ -162,21 +152,18 @@
               </div>
               <h2 style="font-size: 1.25rem; font-weight: 800; margin-top: 0.75rem;">Free Express Air $500+</h2>
               <p class="text-sm text-secondary mt-1">
-                Every system ships insured with 3-Year Zero-Dead-Pixel & Burn-In Shield coverage and real-time order telemetry.
+                Every system ships insured with 3-Year Zero-Dead-Pixel &amp; Burn-In Shield coverage and real-time order telemetry.
               </p>
             </div>
             <div class="flex items-center justify-between mt-2 text-xs text-mono text-muted">
-              <span>✓ 30-DAY BENCHMARK TRIAL</span>
-              <span>✓ REAL-TIME STOCK</span>
+              <span>&#10003; 30-DAY BENCHMARK TRIAL</span>
+              <span>&#10003; REAL-TIME STOCK</span>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- =====================================================================
-         INTERACTIVE HARDWARE CATALOG
-         ===================================================================== -->
     <section class="catalog-section" id="catalogAnchor">
       <div class="container">
         <div class="flex items-center justify-between mb-2" style="margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
@@ -187,10 +174,8 @@
           <div class="text-xs text-mono text-muted" id="welcomeUserBanner"></div>
         </div>
 
-        <!-- Category Filter Strip -->
         <div class="category-strip" id="categoryStrip" role="tablist" aria-label="Product Categories"></div>
 
-        <!-- Filter & Sort Toolbar -->
         <div class="catalog-toolbar">
           <div class="toolbar-group">
             <label class="flex items-center gap-2 text-sm">
@@ -211,7 +196,7 @@
               <option value="price-asc">Price: Low to High</option>
               <option value="price-desc">Price: High to Low</option>
               <option value="rating">Top Rated</option>
-              <option value="name">Name: A – Z</option>
+              <option value="name">Name: A &ndash; Z</option>
             </select>
 
             <div class="flex items-center gap-1" role="group" aria-label="Layout View">
@@ -237,15 +222,11 @@
           </div>
         </div>
 
-        <!-- Product Cards Grid -->
         <div class="catalog-grid" id="catalogGrid"></div>
       </div>
     </section>
   </main>
 
-  <!-- =====================================================================
-       SITE FOOTER
-       ===================================================================== -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
@@ -255,14 +236,14 @@
             <span>NEXUS <span class="brand-slash">//</span> TECH</span>
           </div>
           <p class="text-sm text-secondary mt-2" style="max-width: 360px;">
-            Next-generation hardware storefront & real-time inventory platform engineered with modern CSS Cascade Layers, Container Queries, and Dual-Mode REST architecture.
+            Next-generation hardware storefront &amp; real-time inventory platform engineered with modern CSS Cascade Layers, Container Queries, and hardened REST security.
           </p>
         </div>
         <div>
           <h3 class="text-xs font-bold text-muted" style="text-transform: uppercase; letter-spacing: 0.06em;">Categories</h3>
           <ul class="mt-2 flex" style="flex-direction: column; gap: 0.45rem; font-size: var(--fs-sm);">
             <li><a href="#catalogAnchor" data-footer-cat="laptops" class="text-secondary">OLED Workstations</a></li>
-            <li><a href="#catalogAnchor" data-footer-cat="components" class="text-secondary">RTX GPUs & Gen5 Storage</a></li>
+            <li><a href="#catalogAnchor" data-footer-cat="components" class="text-secondary">RTX GPUs &amp; Gen5 Storage</a></li>
             <li><a href="#catalogAnchor" data-footer-cat="monitors" class="text-secondary">240Hz QD-OLED Displays</a></li>
             <li><a href="#catalogAnchor" data-footer-cat="peripherals" class="text-secondary">Hall-Effect Keyboards</a></li>
           </ul>
@@ -270,7 +251,7 @@
         <div>
           <h3 class="text-xs font-bold text-muted" style="text-transform: uppercase; letter-spacing: 0.06em;">Customer Care</h3>
           <ul class="mt-2 flex" style="flex-direction: column; gap: 0.45rem; font-size: var(--fs-sm);">
-            <li><button class="text-secondary" id="footerTrackBtn">Order Lookup & Tracking</button></li>
+            <li><button class="text-secondary" id="footerTrackBtn">Order Lookup &amp; Tracking</button></li>
             <li><button class="text-secondary" id="footerAccountBtn">Customer Portal</button></li>
             <li><a href="admin.html" class="text-secondary">Admin Management Console</a></li>
           </ul>
@@ -286,14 +267,11 @@
       </div>
       <div class="footer-bottom">
         <span>&copy; 2026 NEXUS // TECH Hardware Systems. All rights reserved.</span>
-        <span class="text-mono text-xs">PCI-DSS Ready • 256-Bit Encrypted Checkout</span>
+        <span class="text-mono text-xs">CSP Enforced &bull; Server-Verified Checkout</span>
       </div>
     </div>
   </footer>
 
-  <!-- =====================================================================
-       SHARED BACKDROP & FLOATING COMPARE DOCK
-       ===================================================================== -->
   <div class="backdrop" id="globalBackdrop"></div>
 
   <div class="compare-dock" id="compareDock">
@@ -304,19 +282,15 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       CART SLIDE-OVER DRAWER
-       ===================================================================== -->
   <aside class="drawer" id="cartDrawer" aria-label="Shopping Cart">
     <div class="drawer-header">
       <h2 style="font-size: 1.1rem; font-weight: 800;">Your Build Cart (<span id="cartHeaderCount">0</span>)</h2>
-      <button class="icon-btn" data-close-overlay aria-label="Close Cart" style="width: 34px; height: 34px;">✕</button>
+      <button class="icon-btn" data-close-overlay aria-label="Close Cart" style="width: 34px; height: 34px;">&#10005;</button>
     </div>
     <div class="drawer-body">
       <div id="freeShipBanner" class="p-2 mb-2" style="padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); background: var(--bg-elevated); border: 1px solid var(--border-subtle); font-size: var(--fs-xs); margin-bottom: 0.85rem;"></div>
       <div id="cartItemsContainer"></div>
 
-      <!-- Promo Code Box -->
       <div id="cartPromoSection" class="mt-3">
         <label class="form-label">Promo / Rebate Code</label>
         <div class="flex gap-1 mt-1">
@@ -345,72 +319,57 @@
     </div>
   </aside>
 
-  <!-- =====================================================================
-       WISHLIST SLIDE-OVER DRAWER
-       ===================================================================== -->
   <aside class="drawer" id="wishlistDrawer" aria-label="Saved Wishlist">
     <div class="drawer-header">
       <h2 style="font-size: 1.1rem; font-weight: 800;">Saved Hardware</h2>
-      <button class="icon-btn" data-close-overlay aria-label="Close Wishlist" style="width: 34px; height: 34px;">✕</button>
+      <button class="icon-btn" data-close-overlay aria-label="Close Wishlist" style="width: 34px; height: 34px;">&#10005;</button>
     </div>
     <div class="drawer-body" id="wishlistItemsContainer"></div>
   </aside>
 
-  <!-- =====================================================================
-       PRODUCT DETAIL & SPEC CONFIGURATOR MODAL
-       ===================================================================== -->
   <div class="modal-wrap" id="productModal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-header">
         <span class="text-mono text-xs text-muted" id="modalProdSku">SKU</span>
-        <button class="icon-btn" data-close-overlay aria-label="Close Modal" style="width: 34px; height: 34px;">✕</button>
+        <button class="icon-btn" data-close-overlay aria-label="Close Modal" style="width: 34px; height: 34px;">&#10005;</button>
       </div>
       <div class="modal-body" id="productModalBody"></div>
     </div>
   </div>
 
-  <!-- =====================================================================
-       COMPARE SPECS MODAL
-       ===================================================================== -->
   <div class="modal-wrap" id="compareModal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-header">
         <h2 style="font-size: 1.15rem; font-weight: 800;">Side-by-Side Hardware Comparison</h2>
-        <button class="icon-btn" data-close-overlay aria-label="Close Modal" style="width: 34px; height: 34px;">✕</button>
+        <button class="icon-btn" data-close-overlay aria-label="Close Modal" style="width: 34px; height: 34px;">&#10005;</button>
       </div>
       <div class="modal-body" id="compareModalBody"></div>
     </div>
   </div>
 
-  <!-- =====================================================================
-       FRICTIONLESS CHECKOUT & ORDER CONFIRMATION MODAL
-       ===================================================================== -->
   <div class="modal-wrap" id="checkoutModal" role="dialog" aria-modal="true">
     <div class="modal-card modal-md">
       <div class="modal-header">
         <h2 style="font-size: 1.15rem; font-weight: 800;" id="checkoutModalTitle">Secure Hardware Checkout</h2>
-        <button class="icon-btn" data-close-overlay aria-label="Close Checkout" style="width: 34px; height: 34px;">✕</button>
+        <button class="icon-btn" data-close-overlay aria-label="Close Checkout" style="width: 34px; height: 34px;">&#10005;</button>
       </div>
       <div class="modal-body" id="checkoutModalBody"></div>
     </div>
   </div>
 
-  <!-- =====================================================================
-       ORDER TRACKING & HISTORY MODAL
-       ===================================================================== -->
   <div class="modal-wrap" id="trackModal" role="dialog" aria-modal="true">
     <div class="modal-card modal-md">
       <div class="modal-header">
-        <h2 style="font-size: 1.15rem; font-weight: 800;">Order Telemetry & Lookup</h2>
-        <button class="icon-btn" data-close-overlay aria-label="Close Tracking" style="width: 34px; height: 34px;">✕</button>
+        <h2 style="font-size: 1.15rem; font-weight: 800;">Order Telemetry &amp; Lookup</h2>
+        <button class="icon-btn" data-close-overlay aria-label="Close Tracking" style="width: 34px; height: 34px;">&#10005;</button>
       </div>
       <div class="modal-body">
         <form id="orderLookupForm" class="flex gap-2" style="flex-wrap: wrap;">
-          <input type="text" id="trackOrderIdInput" class="form-control text-mono" placeholder="Enter Order ID (e.g. NX-2026-8492) or Email..." style="flex: 1 1 260px;" required />
+          <input type="text" id="trackOrderIdInput" class="form-control text-mono" placeholder="Enter Order ID (e.g. NX-2026-8492)..." style="flex: 1 1 260px;" required />
           <button type="submit" class="btn btn-primary">Track Order</button>
         </form>
         <div class="text-xs text-muted mt-1">
-          Demo Order IDs you can test right now:
+          Sample Order IDs:
           <button type="button" class="text-mono" style="color: var(--accent-cyan); text-decoration: underline;" data-sample-order="NX-2026-8492">NX-2026-8492</button>,
           <button type="button" class="text-mono" style="color: var(--accent-cyan); text-decoration: underline;" data-sample-order="NX-2026-8455">NX-2026-8455</button>,
           <button type="button" class="text-mono" style="color: var(--accent-cyan); text-decoration: underline;" data-sample-order="NX-2026-8410">NX-2026-8410</button>
@@ -420,20 +379,16 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       CUSTOMER ACCOUNT (LOGIN / REGISTER) MODAL
-       ===================================================================== -->
   <div class="modal-wrap" id="accountModal" role="dialog" aria-modal="true">
     <div class="modal-card modal-sm">
       <div class="modal-header">
         <h2 style="font-size: 1.1rem; font-weight: 800;" id="accountModalTitle">NEXUS Account</h2>
-        <button class="icon-btn" data-close-overlay aria-label="Close Account" style="width: 34px; height: 34px;">✕</button>
+        <button class="icon-btn" data-close-overlay aria-label="Close Account" style="width: 34px; height: 34px;">&#10005;</button>
       </div>
       <div class="modal-body" id="accountModalBody"></div>
     </div>
   </div>
 
-  <!-- Toast Notifications -->
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="js/seed-data.js"></script>

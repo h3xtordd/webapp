@@ -1,8 +1,6 @@
-/**
- * NEXUS // ADMIN — Backend Management Console Controller (js/admin.js)
- */
 (function () {
   const THEME_KEY = 'nexus_tech_theme_v1';
+  const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 
   const PRESET_IMAGES = [
     'assets/images/prod-laptop.png',
@@ -27,7 +25,8 @@
     prodSearch: '',
     prodCat: 'all',
     orderSearch: '',
-    orderStatus: 'all'
+    orderStatus: 'all',
+    idleTimer: null
   };
 
   function esc(str) {
@@ -68,6 +67,17 @@
     localStorage.setItem(THEME_KEY, next);
   }
 
+  function resetIdleTimer() {
+    if (state.idleTimer) clearTimeout(state.idleTimer);
+    if (document.getElementById('adminAppShell')?.classList.contains('hidden')) return;
+    state.idleTimer = setTimeout(() => {
+      NexusAPI.logout();
+      closeModals();
+      showLoginGate();
+      showToast('Session locked due to 15 minutes of inactivity.', 'error');
+    }, IDLE_TIMEOUT_MS);
+  }
+
   function openModal(id) {
     document.getElementById('adminBackdrop')?.classList.add('open');
     document.getElementById(id)?.classList.add('open');
@@ -78,29 +88,35 @@
     document.querySelectorAll('.modal-wrap.open').forEach((m) => m.classList.remove('open'));
   }
 
-  // Load All Backend Data
   async function refreshAllData() {
-    const [boot, orders, coupons, stats] = await Promise.all([
-      NexusAPI.bootstrap(),
-      NexusAPI.getOrders(),
-      NexusAPI.getCoupons(),
-      NexusAPI.getStats()
-    ]);
+    try {
+      const [boot, orders, coupons, stats] = await Promise.all([
+        NexusAPI.bootstrap(),
+        NexusAPI.getOrders(),
+        NexusAPI.getCoupons(),
+        NexusAPI.getStats()
+      ]);
 
-    state.categories = boot.categories || [];
-    state.products = await NexusAPI.getProducts();
-    state.orders = orders || [];
-    state.coupons = coupons || [];
-    state.stats = stats;
+      state.categories = boot.categories || [];
+      state.products = await NexusAPI.getProducts();
+      state.orders = orders || [];
+      state.coupons = coupons || [];
+      state.stats = stats;
 
-    const engineBadge = document.getElementById('adminEngineBadge');
-    if (engineBadge) engineBadge.textContent = NexusAPI.getModeLabel();
+      const engineBadge = document.getElementById('adminEngineBadge');
+      if (engineBadge) engineBadge.textContent = NexusAPI.getModeLabel();
 
-    populateCategorySelects();
-    renderOverview();
-    renderProductsTable();
-    renderOrdersTable();
-    renderCouponsTable();
+      populateCategorySelects();
+      renderOverview();
+      renderProductsTable();
+      renderOrdersTable();
+      renderCouponsTable();
+    } catch (err) {
+      if (!NexusAPI.getCurrentUser()) {
+        showLoginGate();
+      }
+      throw err;
+    }
   }
 
   function populateCategorySelects() {
@@ -122,7 +138,6 @@
     }
   }
 
-  // Switch Admin Tabs
   function switchTab(tabName) {
     state.activeTab = tabName;
     const titles = {
@@ -130,7 +145,7 @@
       products: 'Products & Studio Image Management',
       orders: 'Order Fulfillment Pipeline',
       coupons: 'Promo Rebate Codes',
-      system: 'Database & Git Portability'
+      system: 'Security Controls & Database Portability'
     };
     const titleEl = document.getElementById('adminPageTitle');
     if (titleEl) titleEl.textContent = titles[tabName] || 'Admin Console';
@@ -144,7 +159,6 @@
     });
   }
 
-  // 1. Render Overview Tab
   function renderOverview() {
     const kpiGrid = document.getElementById('kpiGrid');
     const st = state.stats || { totalRevenue: 0, totalOrders: 0, totalProducts: 0, lowStockCount: 0, statusCounts: {} };
@@ -160,7 +174,7 @@
         <div class="kpi-card">
           <span class="text-xs font-bold text-muted">TOTAL ORDERS</span>
           <div class="kpi-value text-mono">${st.totalOrders}</div>
-          <span class="text-xs text-secondary">${st.statusCounts?.Pending || 0} Pending • ${st.statusCounts?.Processing || 0} Processing</span>
+          <span class="text-xs text-secondary">${st.statusCounts?.Pending || 0} Pending &bull; ${st.statusCounts?.Processing || 0} Processing</span>
         </div>
         <div class="kpi-card">
           <span class="text-xs font-bold text-muted">ACTIVE HARDWARE SKUS</span>
@@ -170,12 +184,11 @@
         <div class="kpi-card">
           <span class="text-xs font-bold text-muted">LOW-STOCK ALERTS</span>
           <div class="kpi-value text-mono" style="color: ${st.lowStockCount > 0 ? 'var(--warning)' : 'var(--text-primary)'};">${st.lowStockCount}</div>
-          <span class="text-xs text-secondary">Threshold ≤ 8 units</span>
+          <span class="text-xs text-secondary">Threshold &le; 8 units</span>
         </div>
       `;
     }
 
-    // Category Inventory Value Chart
     const chartEl = document.getElementById('categoryChartContainer');
     if (chartEl) {
       const catStats = state.categories.map((cat) => {
@@ -203,19 +216,18 @@
         .join('');
     }
 
-    // Low-Stock Quick Restock List
     const lowEl = document.getElementById('lowStockListContainer');
     if (lowEl) {
       const lows = st.lowStockProducts || [];
       if (lows.length === 0) {
-        lowEl.innerHTML = `<p class="text-sm" style="color: var(--success);">✓ All hardware SKUs are healthy (> 8 units in stock).</p>`;
+        lowEl.innerHTML = `<p class="text-sm" style="color: var(--success);">&#10003; All hardware SKUs are healthy (&gt; 8 units in stock).</p>`;
       } else {
         lowEl.innerHTML = lows
           .map(
             (p) => `
             <div class="flex items-center justify-between" style="padding: 0.6rem 0; border-bottom: 1px solid var(--border-subtle);">
               <div class="flex items-center gap-2">
-                <img src="${esc(p.image)}" alt="${esc(p.name)}" class="table-thumb" style="width:38px; height:38px;" onerror="this.src='assets/images/prod-laptop.png'" />
+                <img src="${esc(p.image)}" alt="${esc(p.name)}" class="table-thumb" style="width:38px; height:38px;" />
                 <div>
                   <div class="text-sm font-bold">${esc(p.name)}</div>
                   <div class="text-xs text-mono" style="color: ${p.stock <= 0 ? 'var(--danger)' : 'var(--warning)'};">${p.stock} units remaining</div>
@@ -228,14 +240,12 @@
       }
     }
 
-    // Recent Orders Table
     const recentWrap = document.getElementById('recentOrdersTableWrap');
     if (recentWrap) {
       recentWrap.innerHTML = buildOrdersTableHtml(state.orders.slice(0, 5));
     }
   }
 
-  // 2. Render Products CRUD Table
   function renderProductsTable() {
     const wrap = document.getElementById('adminProductsTableWrap');
     if (!wrap) return;
@@ -273,17 +283,17 @@
               return `
                 <tr>
                   <td>
-                    <img src="${esc(p.image)}" alt="${esc(p.name)}" class="table-thumb" onerror="this.src='assets/images/prod-laptop.png'" />
+                    <img src="${esc(p.image)}" alt="${esc(p.name)}" class="table-thumb" />
                   </td>
                   <td>
                     <div class="font-bold">${esc(p.name)}</div>
-                    <div class="text-xs text-mono text-muted">${esc(p.brand)} • ${esc(p.sku)} ${p.badge ? `• [${esc(p.badge)}]` : ''}</div>
+                    <div class="text-xs text-mono text-muted">${esc(p.brand)} &bull; ${esc(p.sku)} ${p.badge ? `&bull; [${esc(p.badge)}]` : ''}</div>
                   </td>
                   <td><span class="pill-badge pill-accent">${esc(catObj ? catObj.name : p.category)}</span></td>
                   <td class="text-mono font-bold">${fmtMoney(p.price)}</td>
                   <td>
                     <div class="flex items-center gap-1">
-                      <button class="btn btn-secondary btn-sm" data-stock-delta="-1" data-prod-id="${esc(p.id)}" style="padding: 0.2rem 0.5rem;">−</button>
+                      <button class="btn btn-secondary btn-sm" data-stock-delta="-1" data-prod-id="${esc(p.id)}" style="padding: 0.2rem 0.5rem;">&minus;</button>
                       <span class="text-mono font-bold" style="min-width: 32px; text-align:center; color:${stockColor};">${p.stock}</span>
                       <button class="btn btn-secondary btn-sm" data-stock-delta="5" data-prod-id="${esc(p.id)}" style="padding: 0.2rem 0.5rem;" title="Add 5 units">+5</button>
                     </div>
@@ -304,7 +314,6 @@
     `;
   }
 
-  // Open Product Editor Modal (Create or Edit)
   function openProductEditor(productId = null) {
     const prod = productId ? state.products.find((p) => p.id === productId) : null;
     document.getElementById('prodEditorTitle').textContent = prod ? `Edit SKU // ${prod.sku}` : 'Add New Hardware Product';
@@ -325,11 +334,9 @@
     const imgUrl = prod ? prod.image : PRESET_IMAGES[0];
     setEditorImagePreview(imgUrl);
 
-    // Populate Specs Textarea
     const specsLines = Object.entries(prod?.specs || {}).map(([k, v]) => `${k}: ${v}`).join('\n');
     document.getElementById('prodSpecsTextarea').value = specsLines;
 
-    // Populate Configurator Options
     const firstOpt = (prod?.options || [])[0];
     document.getElementById('prodOptionGroupInput').value = firstOpt ? firstOpt.name : '';
     document.getElementById('prodOptionsTextarea').value = firstOpt
@@ -358,7 +365,6 @@
     ).join('');
   }
 
-  // 3. Render Orders Table
   function buildOrdersTableHtml(ordersList) {
     if (!ordersList.length) {
       return `<p class="text-sm text-muted" style="padding: 2rem; text-align: center;">No orders found.</p>`;
@@ -399,7 +405,7 @@
                   <td>
                     <div class="flex items-center gap-1">
                       <button class="btn btn-secondary btn-sm" data-inspect-order="${esc(o.id)}">Invoice</button>
-                      <button class="btn btn-danger btn-sm" data-delete-order="${esc(o.id)}" title="Delete Record">✕</button>
+                      <button class="btn btn-danger btn-sm" data-delete-order="${esc(o.id)}" title="Delete Record">&#10005;</button>
                     </div>
                   </td>
                 </tr>
@@ -440,13 +446,13 @@
     body.innerHTML = `
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; padding: 1rem; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border-subtle);">
         <div>
-          <div class="text-xs text-muted font-bold">CUSTOMER & DISPATCH</div>
+          <div class="text-xs text-muted font-bold">CUSTOMER &amp; DISPATCH</div>
           <div class="font-bold mt-1">${esc(o.customer?.name)}</div>
-          <div class="text-xs text-secondary">${esc(o.customer?.email)} • ${esc(o.customer?.phone)}</div>
+          <div class="text-xs text-secondary">${esc(o.customer?.email)} &bull; ${esc(o.customer?.phone)}</div>
           <div class="text-xs text-secondary mt-1">${esc(o.customer?.address)}</div>
         </div>
         <div>
-          <div class="text-xs text-muted font-bold">TELEMETRY & PAYMENT</div>
+          <div class="text-xs text-muted font-bold">TELEMETRY &amp; PAYMENT</div>
           <div class="text-xs mt-1">Status: <strong>${esc(o.status)}</strong></div>
           <div class="text-xs mt-1">Shipping: <strong style="text-transform:uppercase;">${esc(o.shippingMethod)}</strong></div>
           <div class="text-xs mt-1">Payment: <strong style="text-transform:uppercase;">${esc(o.paymentMethod)}</strong></div>
@@ -460,10 +466,10 @@
             (it) => `
           <div class="flex items-center justify-between" style="padding: 0.65rem 0; border-bottom: 1px solid var(--border-subtle);">
             <div class="flex items-center gap-2">
-              <img src="${esc(it.image)}" class="table-thumb" style="width:42px; height:42px;" onerror="this.src='assets/images/prod-laptop.png'" />
+              <img src="${esc(it.image)}" class="table-thumb" style="width:42px; height:42px;" />
               <div>
                 <div class="text-sm font-bold">${esc(it.name)}</div>
-                <div class="text-xs text-muted">${esc(it.variant || '')} • Qty: ${it.qty}</div>
+                <div class="text-xs text-muted">${esc(it.variant || '')} &bull; Qty: ${it.qty}</div>
               </div>
             </div>
             <div class="text-mono font-bold text-sm">${fmtMoney(it.price * it.qty)}</div>
@@ -483,7 +489,6 @@
     openModal('orderDetailModal');
   }
 
-  // 4. Render Coupons Table
   function renderCouponsTable() {
     const wrap = document.getElementById('adminCouponsTableWrap');
     if (!wrap) return;
@@ -531,16 +536,15 @@
     `;
   }
 
-  // Image File Upload Handler
   async function handleImageFileUpload(file) {
     if (!file) return;
     const dropzone = document.getElementById('imageDropzone');
     const origHtml = dropzone?.innerHTML;
     try {
-      if (dropzone) dropzone.innerHTML = `<div class="text-sm font-bold" style="color:var(--accent-cyan);">⏳ Optimizing & Uploading ${esc(file.name)}...</div>`;
+      if (dropzone) dropzone.innerHTML = `<div class="text-sm font-bold" style="color:var(--accent-cyan);">Verifying &amp; Uploading ${esc(file.name)}...</div>`;
       const uploadedUrl = await NexusAPI.uploadImage(file);
       setEditorImagePreview(uploadedUrl);
-      showToast('Product image uploaded & attached!', 'success');
+      showToast('Verified image uploaded & attached!', 'success');
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
@@ -559,7 +563,6 @@
     });
   }
 
-  // Parse Specs & Options from Editor Form
   function parseSpecsFromText(raw) {
     const specs = {};
     String(raw || '')
@@ -592,26 +595,45 @@
     return [{ name: title, choices }];
   }
 
-  // Auth Gate & Event Listeners
   function showAdminShell(user) {
     document.getElementById('adminLoginGate')?.classList.add('hidden');
     document.getElementById('adminAppShell')?.classList.remove('hidden');
     const lbl = document.getElementById('adminUserEmailLabel');
     if (lbl) lbl.textContent = user.email;
+    resetIdleTimer();
     refreshAllData().catch((err) => showToast(err.message, 'error'));
   }
 
   function showLoginGate() {
+    if (state.idleTimer) clearTimeout(state.idleTimer);
     document.getElementById('adminAppShell')?.classList.add('hidden');
     document.getElementById('adminLoginGate')?.classList.remove('hidden');
+    const passInput = document.getElementById('adminPassInput');
+    if (passInput) passInput.value = '';
   }
 
   function bindEvents() {
-    // Login Gate
+    document.addEventListener(
+      'error',
+      (e) => {
+        if (e.target && e.target.tagName === 'IMG' && !e.target.dataset.fallbackApplied) {
+          e.target.dataset.fallbackApplied = '1';
+          e.target.src = 'assets/images/prod-laptop.png';
+        }
+      },
+      true
+    );
+
+    ['mousemove', 'keydown', 'click', 'touchstart'].forEach((ev) => {
+      document.addEventListener(ev, resetIdleTimer, { passive: true });
+    });
+
     document.getElementById('adminLoginForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const btn = document.getElementById('adminLoginSubmitBtn');
       const email = document.getElementById('adminEmailInput')?.value;
       const pass = document.getElementById('adminPassInput')?.value;
+      if (btn) btn.disabled = true;
       try {
         const user = await NexusAPI.login(email, pass);
         if (user.role !== 'admin') {
@@ -622,18 +644,19 @@
         showAdminShell(user);
       } catch (err) {
         showToast(err.message, 'error');
+      } finally {
+        if (btn) btn.disabled = false;
       }
     });
 
     document.getElementById('adminLogoutBtn')?.addEventListener('click', () => {
       NexusAPI.logout();
       showLoginGate();
-      showToast('Signed out of Admin Console');
+      showToast('Session locked and signed out.');
     });
 
     document.getElementById('adminThemeToggleBtn')?.addEventListener('click', toggleTheme);
 
-    // Sidebar Tabs
     document.getElementById('adminSidebarNav')?.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-tab]');
       if (btn) switchTab(btn.getAttribute('data-tab'));
@@ -641,18 +664,15 @@
 
     document.getElementById('jumpAllOrdersBtn')?.addEventListener('click', () => switchTab('orders'));
 
-    // Modal Closers
     document.getElementById('adminBackdrop')?.addEventListener('click', closeModals);
     document.querySelectorAll('[data-close-admin-modal]').forEach((b) => b.addEventListener('click', closeModals));
 
-    // Add Product Triggers
     document.getElementById('topAddProductBtn')?.addEventListener('click', () => {
       switchTab('products');
       openProductEditor(null);
     });
     document.getElementById('openNewProdModalBtn')?.addEventListener('click', () => openProductEditor(null));
 
-    // Product Search & Category Filter
     document.getElementById('adminProdSearch')?.addEventListener('input', (e) => {
       state.prodSearch = e.target.value;
       renderProductsTable();
@@ -662,7 +682,6 @@
       renderProductsTable();
     });
 
-    // Low-stock 1-click Restock
     document.getElementById('lowStockListContainer')?.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-quick-restock]');
       if (!btn) return;
@@ -678,7 +697,6 @@
       }
     });
 
-    // Products Table Actions Delegation
     document.getElementById('adminProductsTableWrap')?.addEventListener('click', async (e) => {
       const stockBtn = e.target.closest('[data-stock-delta]');
       if (stockBtn) {
@@ -716,7 +734,6 @@
       }
     });
 
-    // Image Upload Dropzone & Preset Picker
     const dropzone = document.getElementById('imageDropzone');
     dropzone?.addEventListener('click', (e) => {
       if (e.target.tagName !== 'INPUT') {
@@ -746,7 +763,6 @@
       if (thumb) setEditorImagePreview(thumb.getAttribute('data-preset-src'));
     });
 
-    // Save Product Form
     document.getElementById('productEditorForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const editId = document.getElementById('prodEditId').value.trim();
@@ -785,7 +801,6 @@
       }
     });
 
-    // Order Filters & Table Delegation (both Overview recent orders & Orders tab)
     document.getElementById('adminOrderSearch')?.addEventListener('input', (e) => {
       state.orderSearch = e.target.value;
       renderOrdersTable();
@@ -831,7 +846,6 @@
       });
     });
 
-    // Coupons CRUD
     document.getElementById('createCouponForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -880,7 +894,25 @@
       }
     });
 
-    // Database Backup / Restore / Factory Reset
+    document.getElementById('changeAdminPasswordForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const curPass = String(fd.get('currentPassword') || '');
+      const newPass = String(fd.get('newPassword') || '');
+      const confPass = String(fd.get('confirmPassword') || '');
+      if (newPass !== confPass) {
+        showToast('New password and confirmation do not match.', 'error');
+        return;
+      }
+      try {
+        await NexusAPI.changePassword(curPass, newPass);
+        e.target.reset();
+        showToast('Administrator password rotated and session re-keyed!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
     document.getElementById('exportDbBtn')?.addEventListener('click', async () => {
       try {
         const data = await NexusAPI.exportDb();
@@ -928,11 +960,9 @@
   async function initAdmin() {
     initTheme();
     bindEvents();
-    await NexusAPI.init();
-
-    const user = NexusAPI.getCurrentUser();
-    if (user && user.role === 'admin') {
-      showAdminShell(user);
+    const verifiedAdmin = await NexusAPI.verifySession('admin');
+    if (verifiedAdmin) {
+      showAdminShell(verifiedAdmin);
     } else {
       showLoginGate();
     }

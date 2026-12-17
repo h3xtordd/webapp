@@ -584,14 +584,14 @@
             "id": "usr-admin-1",
             "name": "System Administrator",
             "email": "admin@nexustech.io",
-            "passwordHash": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9",
+            "passwordHash": "pbkdf2:100000:6d07243827b19c2cac3bb9cd7ab2e6a2:261cc723ac428dafa07d881d30a8ee4ba082699fd7d1d09752d52dd9216e437e",
             "role": "admin"
         },
         {
             "id": "usr-cust-1",
             "name": "Alex Mercer",
             "email": "alex.mercer@example.com",
-            "passwordHash": "ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f",
+            "passwordHash": "pbkdf2:100000:c8b7a0637bfbc4b8137cf9f7db0414ce:828ade9cda01fdafdfe1239b9ea2dba0e58843790ba50dbc51833afb424c90e6",
             "role": "customer"
         }
     ]

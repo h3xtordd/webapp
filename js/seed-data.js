@@ -1,7 +1,3 @@
-/**
- * NEXUS // TECH — Factory Seed Dataset
- * Used to initialize Local DB mode (GitHub Pages / file://) and synchronize initial catalog schema.
- */
 window.NEXUS_SEED_DATA = {
   categories: [
     { id: "laptops", name: "Laptops & Workstations", icon: "laptop" },
@@ -404,20 +400,6 @@ window.NEXUS_SEED_DATA = {
         { productId: "prod-nx-rtx5090", name: "Vortex GeForce RTX 5090 Apex OC", variant: "Standard Gunmetal OC", price: 1999, qty: 1, image: "assets/images/prod-gpu.png" },
         { productId: "prod-nx-mouse", name: "Spectre Air 42g Magnesium Mouse", variant: "Standard PTFE Skates", price: 139, qty: 1, image: "assets/images/prod-mouse.png" }
       ]
-    }
-  ],
-  users: [
-    {
-      id: "usr-admin-1",
-      name: "System Administrator",
-      email: "admin@nexustech.io",
-      role: "admin"
-    },
-    {
-      id: "usr-cust-1",
-      name: "Alex Mercer",
-      email: "alex.mercer@example.com",
-      role: "customer"
     }
   ]
 };

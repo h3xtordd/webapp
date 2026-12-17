@@ -1,14 +1,101 @@
-/**
- * NEXUS // TECH — Unified Dual-Mode API Client (js/api.js)
- * Automatically connects to Live REST Backend (/api/* via PHP or Node.js).
- * Seamlessly falls back to persistent Local DB Engine when hosted on GitHub Pages or opened directly.
- */
 (function () {
-  const STORAGE_KEY_DB = 'nexus_tech_local_db_v1';
-  const STORAGE_KEY_AUTH = 'nexus_tech_auth_v1';
+  const STORAGE_KEY_DB = 'nexus_tech_local_db_v2';
+  const STORAGE_KEY_CUST_AUTH = 'nexus_tech_cust_auth_v2';
+  const SESSION_KEY_ADMIN_AUTH = 'nexus_tech_admin_auth_v2';
+  const STORAGE_KEY_LOCKOUT = 'nexus_tech_login_lock_v2';
+
+  const SEED_USERS = [
+    {
+      id: 'usr-admin-1',
+      name: 'System Administrator',
+      email: 'admin@nexustech.io',
+      passwordHash: 'pbkdf2:100000:6c5a15a705717d664f975abbddfcf0d8:3b7d624fbd89b0138c39d48a18cc02677a5eb823369735fcc670417a20adc1b0',
+      role: 'admin'
+    },
+    {
+      id: 'usr-cust-1',
+      name: 'Alex Mercer',
+      email: 'alex.mercer@example.com',
+      passwordHash: 'pbkdf2:100000:c8b7a0637bfbc4b8137cf9f7db0414ce:828ade9cda01fdafdfe1239b9ea2dba0e58843790ba50dbc51833afb424c90e6',
+      role: 'customer'
+    }
+  ];
 
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
+  }
+
+  function bytesToHex(bytes) {
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function randomHex(byteLen) {
+    const arr = new Uint8Array(byteLen);
+    crypto.getRandomValues(arr);
+    return bytesToHex(arr);
+  }
+
+  async function pbkdf2Hex(password, saltHex, iterations = 100000) {
+    const enc = new TextEncoder();
+    const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: enc.encode(saltHex), iterations, hash: 'SHA-256' },
+      keyMaterial,
+      256
+    );
+    return bytesToHex(new Uint8Array(bits));
+  }
+
+  async function makeLocalPbkdf2(password) {
+    const salt = randomHex(16);
+    const dk = await pbkdf2Hex(password, salt, 100000);
+    return `pbkdf2:100000:${salt}:${dk}`;
+  }
+
+  async function verifyLocalPbkdf2(password, stored) {
+    if (!stored || !stored.startsWith('pbkdf2:')) return false;
+    const parts = stored.split(':');
+    if (parts.length !== 4) return false;
+    const iters = Math.max(1000, parseInt(parts[1], 10) || 100000);
+    const actual = await pbkdf2Hex(password, parts[2], iters);
+    if (actual.length !== parts[3].length) return false;
+    let diff = 0;
+    for (let i = 0; i < actual.length; i++) {
+      diff |= actual.charCodeAt(i) ^ parts[3].charCodeAt(i);
+    }
+    return diff === 0;
+  }
+
+  async function signLocalSession(user) {
+    const enc = new TextEncoder();
+    const digest = await crypto.subtle.digest('SHA-256', enc.encode(`${user.id}:${user.role}:${user.passwordHash}`));
+    return bytesToHex(new Uint8Array(digest));
+  }
+
+  function checkLocalRateLimit() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_LOCKOUT) || '[]');
+      const now = Date.now();
+      const recent = raw.filter((ts) => now - ts < 600000);
+      localStorage.setItem(STORAGE_KEY_LOCKOUT, JSON.stringify(recent));
+      if (recent.length >= 5) {
+        throw new Error('Too many failed sign-in attempts. Please wait 10 minutes.');
+      }
+    } catch (e) {
+      if (e.message && e.message.includes('Too many')) throw e;
+    }
+  }
+
+  function recordLocalAttempt(success) {
+    if (success) {
+      localStorage.removeItem(STORAGE_KEY_LOCKOUT);
+      return;
+    }
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_LOCKOUT) || '[]');
+      raw.push(Date.now());
+      localStorage.setItem(STORAGE_KEY_LOCKOUT, JSON.stringify(raw.slice(-10)));
+    } catch {}
   }
 
   function loadLocalDb() {
@@ -16,17 +103,16 @@
       const raw = localStorage.getItem(STORAGE_KEY_DB);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.products)) return parsed;
+        if (parsed && Array.isArray(parsed.products)) {
+          if (!Array.isArray(parsed.users) || !parsed.users.length) {
+            parsed.users = clone(SEED_USERS);
+          }
+          return parsed;
+        }
       }
-    } catch (e) {
-      console.warn('Local DB parse fallback:', e);
-    }
-    const seeded = clone(window.NEXUS_SEED_DATA || { categories: [], products: [], coupons: [], orders: [], users: [] });
-    // Ensure default demo passwords in local mode
-    seeded.users = [
-      { id: 'usr-admin-1', name: 'System Administrator', email: 'admin@nexustech.io', password: 'admin123', role: 'admin' },
-      { id: 'usr-cust-1', name: 'Alex Mercer', email: 'alex.mercer@example.com', password: 'password123', role: 'customer' }
-    ];
+    } catch {}
+    const seeded = clone(window.NEXUS_SEED_DATA || { categories: [], products: [], coupons: [], orders: [] });
+    seeded.users = clone(SEED_USERS);
     saveLocalDb(seeded);
     return seeded;
   }
@@ -34,9 +120,34 @@
   function saveLocalDb(db) {
     try {
       localStorage.setItem(STORAGE_KEY_DB, JSON.stringify(db));
-    } catch (e) {
-      console.error('LocalStorage quota warning:', e);
+    } catch {}
+  }
+
+  function persistSession(user, token) {
+    const exp = Date.now() + (user.role === 'admin' ? 7200000 : 86400000);
+    const payload = JSON.stringify({ user, token, exp });
+    if (user.role === 'admin') {
+      sessionStorage.setItem(SESSION_KEY_ADMIN_AUTH, payload);
+      localStorage.removeItem(STORAGE_KEY_CUST_AUTH);
+    } else {
+      localStorage.setItem(STORAGE_KEY_CUST_AUTH, payload);
     }
+  }
+
+  async function requireLocalAdmin() {
+    const session = NexusAPI.getAuthSession();
+    if (!session || !session.user || session.user.role !== 'admin') {
+      throw new Error('Administrator authentication required.');
+    }
+    const db = loadLocalDb();
+    const record = (db.users || []).find((u) => u.id === session.user.id && u.role === 'admin');
+    if (!record) throw new Error('Invalid administrator session.');
+    const expectedSig = await signLocalSession(record);
+    if (session.token !== expectedSig) {
+      NexusAPI.logout();
+      throw new Error('Administrator session expired or invalidated.');
+    }
+    return record;
   }
 
   async function fileToOptimizedDataUrl(file, maxDim = 1000, quality = 0.86) {
@@ -72,7 +183,7 @@
   }
 
   const NexusAPI = {
-    mode: 'detecting', // 'live-php' | 'live-node' | 'local-db'
+    mode: 'detecting',
     apiBase: 'api',
     _initPromise: null,
 
@@ -96,9 +207,7 @@
               return this.mode;
             }
           }
-        } catch {
-          // Static hosting (GitHub Pages, Netlify static, Live Server, etc.)
-        }
+        } catch {}
         this.mode = 'local-db';
         loadLocalDb();
         return this.mode;
@@ -111,35 +220,51 @@
     },
 
     getModeLabel() {
-      if (this.mode === 'live-php') return 'Live REST API (PHP)';
-      if (this.mode === 'live-node') return 'Live REST API (Node)';
-      return 'Static / Local DB Mode';
+      if (this.mode === 'live-php') return 'Secured REST API (PHP)';
+      if (this.mode === 'live-node') return 'Secured REST API (Node)';
+      return 'Static / Encrypted Local DB';
     },
 
     async _request(path, options = {}) {
       const auth = this.getAuthSession();
+      const method = (options.method || 'GET').toUpperCase();
       const headers = { ...(options.headers || {}) };
       if (!(options.body instanceof FormData) && !headers['Content-Type']) {
         headers['Content-Type'] = 'application/json';
       }
+      if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+        headers['X-Nexus-Client'] = '1';
+      }
       if (auth && auth.token) {
         headers['Authorization'] = `Bearer ${auth.token}`;
       }
-      const res = await fetch(`${this.apiBase}/${path}`, { ...options, headers });
+      const res = await fetch(`${this.apiBase}/${path}`, { ...options, method, headers });
       const data = await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));
       if (!res.ok || data.ok === false) {
+        if (res.status === 401 && path !== 'auth/login' && path !== 'auth/change-password') {
+          this.logout();
+        }
         throw new Error(data.error || `Request failed (${res.status})`);
       }
       return data;
     },
 
-    // Auth Session Helpers
     getAuthSession() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY_AUTH) || 'null');
-      } catch {
-        return null;
-      }
+        const adminRaw = sessionStorage.getItem(SESSION_KEY_ADMIN_AUTH);
+        if (adminRaw) {
+          const parsed = JSON.parse(adminRaw);
+          if (parsed && parsed.exp > Date.now()) return parsed;
+          sessionStorage.removeItem(SESSION_KEY_ADMIN_AUTH);
+        }
+        const custRaw = localStorage.getItem(STORAGE_KEY_CUST_AUTH);
+        if (custRaw) {
+          const parsed = JSON.parse(custRaw);
+          if (parsed && parsed.exp > Date.now()) return parsed;
+          localStorage.removeItem(STORAGE_KEY_CUST_AUTH);
+        }
+      } catch {}
+      return null;
     },
 
     getCurrentUser() {
@@ -148,7 +273,38 @@
     },
 
     logout() {
-      localStorage.removeItem(STORAGE_KEY_AUTH);
+      sessionStorage.removeItem(SESSION_KEY_ADMIN_AUTH);
+      localStorage.removeItem(STORAGE_KEY_CUST_AUTH);
+    },
+
+    async verifySession(requiredRole = null) {
+      await this.init();
+      const session = this.getAuthSession();
+      if (!session || !session.user) return null;
+      if (this.isLive()) {
+        try {
+          const res = await this._request('auth/me');
+          if (requiredRole && res.user.role !== requiredRole) {
+            return null;
+          }
+          return res.user;
+        } catch {
+          this.logout();
+          return null;
+        }
+      }
+      const db = loadLocalDb();
+      const record = (db.users || []).find((u) => u.id === session.user.id);
+      if (!record) {
+        this.logout();
+        return null;
+      }
+      const expected = await signLocalSession(record);
+      if (session.token !== expected || (requiredRole && record.role !== requiredRole)) {
+        if (session.token !== expected) this.logout();
+        return null;
+      }
+      return { id: record.id, name: record.name, email: record.email, role: record.role };
     },
 
     async login(email, password) {
@@ -159,17 +315,21 @@
           method: 'POST',
           body: JSON.stringify({ email: cleanEmail, password })
         });
-        localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify({ user: data.user, token: data.token }));
+        persistSession(data.user, data.token);
         return data.user;
       }
 
+      checkLocalRateLimit();
       const db = loadLocalDb();
-      const user = (db.users || []).find(
-        (u) => u.email.toLowerCase() === cleanEmail && (u.password === password || (u.role === 'admin' && password === 'admin123'))
-      );
-      if (!user) throw new Error('Invalid email or password.');
+      const user = (db.users || []).find((u) => u.email.toLowerCase() === cleanEmail);
+      if (!user || !(await verifyLocalPbkdf2(String(password || ''), user.passwordHash))) {
+        recordLocalAttempt(false);
+        throw new Error('Invalid email or password.');
+      }
+      recordLocalAttempt(true);
       const safeUser = { id: user.id, name: user.name, email: user.email, role: user.role };
-      localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify({ user: safeUser, token: 'local-token-' + user.id }));
+      const sig = await signLocalSession(user);
+      persistSession(safeUser, sig);
       return safeUser;
     },
 
@@ -177,15 +337,15 @@
       await this.init();
       const cleanEmail = String(email || '').trim().toLowerCase();
       const cleanName = String(name || '').trim();
-      if (!cleanName || !cleanEmail || String(password || '').length < 4) {
-        throw new Error('Name, valid email, and 4+ character password are required.');
+      if (!cleanName || !cleanEmail || String(password || '').length < 8) {
+        throw new Error('Name, valid email, and minimum 8-character password are required.');
       }
       if (this.isLive()) {
         const data = await this._request('auth/register', {
           method: 'POST',
           body: JSON.stringify({ name: cleanName, email: cleanEmail, password })
         });
-        localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify({ user: data.user, token: data.token }));
+        persistSession(data.user, data.token);
         return data.user;
       }
 
@@ -195,20 +355,50 @@
         throw new Error('An account with this email already exists.');
       }
       const newUser = {
-        id: 'usr-' + Math.random().toString(36).slice(2, 9),
+        id: 'usr-' + randomHex(6),
         name: cleanName,
         email: cleanEmail,
-        password,
+        passwordHash: await makeLocalPbkdf2(password),
         role: 'customer'
       };
       db.users.push(newUser);
       saveLocalDb(db);
       const safeUser = { id: newUser.id, name: newUser.name, email: newUser.email, role: 'customer' };
-      localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify({ user: safeUser, token: 'local-token-' + newUser.id }));
+      const sig = await signLocalSession(newUser);
+      persistSession(safeUser, sig);
       return safeUser;
     },
 
-    // Storefront Bootstrap
+    async changePassword(currentPassword, newPassword) {
+      await this.init();
+      if (String(newPassword || '').length < 8) {
+        throw new Error('New password must be at least 8 characters.');
+      }
+      const session = this.getAuthSession();
+      if (!session || !session.user) {
+        throw new Error('Authentication required.');
+      }
+      if (this.isLive()) {
+        const res = await this._request('auth/change-password', {
+          method: 'POST',
+          body: JSON.stringify({ currentPassword, newPassword })
+        });
+        persistSession(session.user, res.token);
+        return { ok: true };
+      }
+
+      const db = loadLocalDb();
+      const user = (db.users || []).find((u) => u.id === session.user.id);
+      if (!user || !(await verifyLocalPbkdf2(currentPassword, user.passwordHash))) {
+        throw new Error('Current password is incorrect.');
+      }
+      user.passwordHash = await makeLocalPbkdf2(newPassword);
+      saveLocalDb(db);
+      const sig = await signLocalSession(user);
+      persistSession(session.user, sig);
+      return { ok: true };
+    },
+
     async bootstrap() {
       await this.init();
       if (this.isLive()) {
@@ -223,11 +413,14 @@
       };
     },
 
-    // Image Upload
     async uploadImage(file) {
       await this.init();
-      if (!file || !file.type.startsWith('image/')) {
-        throw new Error('Please choose a valid image file (PNG, JPG, WEBP, GIF).');
+      const allowed = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif'];
+      if (!file || !allowed.includes(file.type)) {
+        throw new Error('Allowed image formats: PNG, JPG, WEBP, GIF.');
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error('Image exceeds 5MB limit.');
       }
       const dataUrl = await fileToOptimizedDataUrl(file, 1000, 0.86);
       if (this.isLive()) {
@@ -237,10 +430,10 @@
         });
         return res.url;
       }
+      await requireLocalAdmin();
       return dataUrl;
     },
 
-    // Products CRUD
     async getProducts() {
       await this.init();
       if (this.isLive()) {
@@ -256,15 +449,16 @@
         const res = await this._request('products', { method: 'POST', body: JSON.stringify(payload) });
         return res.product;
       }
+      await requireLocalAdmin();
       const db = loadLocalDb();
       const newProd = {
-        id: 'prod-' + Math.random().toString(36).slice(2, 9),
-        sku: payload.sku || 'NX-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
+        id: 'prod-' + randomHex(5),
+        sku: payload.sku || 'NX-' + randomHex(2).toUpperCase(),
         name: String(payload.name || '').trim(),
         category: payload.category || 'components',
         brand: String(payload.brand || 'NEXUS LABS').trim(),
-        price: Number(payload.price) || 0,
-        originalPrice: Number(payload.originalPrice || payload.price) || 0,
+        price: Math.max(0, Number(payload.price) || 0),
+        originalPrice: Math.max(0, Number(payload.originalPrice || payload.price) || 0),
         stock: Math.max(0, parseInt(payload.stock, 10) || 0),
         rating: 5.0,
         reviewCount: 1,
@@ -291,6 +485,7 @@
         });
         return res.product;
       }
+      await requireLocalAdmin();
       const db = loadLocalDb();
       const idx = db.products.findIndex((p) => p.id === id);
       if (idx === -1) throw new Error('Product not found.');
@@ -304,6 +499,7 @@
       if (this.isLive()) {
         return this._request(`products/${encodeURIComponent(id)}`, { method: 'DELETE' });
       }
+      await requireLocalAdmin();
       const db = loadLocalDb();
       db.products = db.products.filter((p) => p.id !== id);
       saveLocalDb(db);
@@ -324,7 +520,7 @@
       if (!prod) throw new Error('Product not found.');
       const rating = Math.max(1, Math.min(5, Number(reviewPayload.rating) || 5));
       const rev = {
-        id: 'rev-' + Math.random().toString(36).slice(2, 8),
+        id: 'rev-' + randomHex(4),
         author: String(reviewPayload.author || 'Verified Buyer').trim() || 'Verified Buyer',
         rating,
         date: new Date().toISOString().slice(0, 10),
@@ -340,7 +536,6 @@
       return prod;
     },
 
-    // Orders
     async getOrders(email = '') {
       await this.init();
       if (this.isLive()) {
@@ -348,9 +543,16 @@
         const res = await this._request(`orders${q}`);
         return res.orders || [];
       }
+      const session = this.getAuthSession();
+      if (!session || !session.user) {
+        throw new Error('Sign in required to view order history.');
+      }
       const orders = loadLocalDb().orders || [];
-      if (!email) return orders;
-      return orders.filter((o) => (o.customer?.email || '').toLowerCase() === email.toLowerCase());
+      if (session.user.role === 'admin') {
+        if (!email) return orders;
+        return orders.filter((o) => (o.customer?.email || '').toLowerCase() === email.toLowerCase());
+      }
+      return orders.filter((o) => (o.customer?.email || '').toLowerCase() === session.user.email.toLowerCase());
     },
 
     async getOrder(orderId) {
@@ -361,7 +563,18 @@
       }
       const order = (loadLocalDb().orders || []).find((o) => o.id.toLowerCase() === String(orderId).trim().toLowerCase());
       if (!order) throw new Error('Order ID not found.');
-      return order;
+      const user = this.getCurrentUser();
+      const isOwner = user && (user.role === 'admin' || user.email.toLowerCase() === (order.customer?.email || '').toLowerCase());
+      if (isOwner) return order;
+      return {
+        ...order,
+        customer: {
+          name: (order.customer?.name || 'Customer').split(' ')[0],
+          email: '***',
+          phone: '***',
+          address: 'Protected — Sign in to view full delivery address'
+        }
+      };
     },
 
     async createOrder(orderPayload) {
@@ -371,18 +584,67 @@
         return res.order;
       }
       const db = loadLocalDb();
+      let subtotal = 0;
+      const validatedItems = [];
       for (const item of orderPayload.items || []) {
         const prod = db.products.find((p) => p.id === item.productId);
-        if (prod) {
-          if (prod.stock < item.qty) throw new Error(`Insufficient stock for ${prod.name}.`);
-          prod.stock = Math.max(0, prod.stock - item.qty);
+        if (!prod) throw new Error('Item not found.');
+        const qty = Math.max(1, parseInt(item.qty, 10) || 1);
+        if (prod.stock < qty) throw new Error(`Insufficient stock for ${prod.name}.`);
+        const variantReq = String(item.variant || 'Standard Edition');
+        let delta = 0;
+        for (const opt of prod.options || []) {
+          for (const ch of opt.choices || []) {
+            if (ch.label && variantReq.includes(ch.label)) {
+              delta += Number(ch.priceDelta) || 0;
+              break;
+            }
+          }
+        }
+        const unitPrice = Number((Number(prod.price) + delta).toFixed(2));
+        prod.stock = Math.max(0, prod.stock - qty);
+        subtotal += unitPrice * qty;
+        validatedItems.push({
+          productId: prod.id,
+          name: prod.name,
+          variant: variantReq,
+          price: unitPrice,
+          qty,
+          image: prod.image
+        });
+      }
+      subtotal = Number(subtotal.toFixed(2));
+      let couponCode = String(orderPayload.couponCode || '').toUpperCase();
+      let discount = 0;
+      if (couponCode) {
+        const found = (db.coupons || []).find((c) => c.active && c.code.toUpperCase() === couponCode && subtotal >= Number(c.minSubtotal || 0));
+        if (found) {
+          const raw = found.type === 'percent' ? subtotal * (Number(found.value) / 100) : Number(found.value);
+          discount = Math.min(subtotal, Number(raw.toFixed(2)));
+        } else {
+          couponCode = '';
         }
       }
+      const afterDisc = Math.max(0, subtotal - discount);
+      const shippingMethod = orderPayload.shippingMethod === 'express' ? 'express' : 'standard';
+      const shippingCost = afterDisc > 0 && shippingMethod === 'express' && afterDisc < 500 ? 25 : 0;
+      const tax = Number((afterDisc * 0.08).toFixed(2));
+      const total = Number((afterDisc + shippingCost + tax).toFixed(2));
+
       const newOrder = {
         id: `NX-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
         createdAt: new Date().toISOString(),
         status: 'Pending',
-        ...orderPayload
+        customer: orderPayload.customer,
+        shippingMethod,
+        paymentMethod: orderPayload.paymentMethod || 'card',
+        couponCode,
+        subtotal,
+        discount,
+        shippingCost,
+        tax,
+        total,
+        items: validatedItems
       };
       db.orders.unshift(newOrder);
       saveLocalDb(db);
@@ -398,6 +660,7 @@
         });
         return res.order;
       }
+      await requireLocalAdmin();
       const db = loadLocalDb();
       const order = db.orders.find((o) => o.id === orderId);
       if (!order) throw new Error('Order not found.');
@@ -417,19 +680,20 @@
       if (this.isLive()) {
         return this._request(`orders/${encodeURIComponent(orderId)}`, { method: 'DELETE' });
       }
+      await requireLocalAdmin();
       const db = loadLocalDb();
       db.orders = db.orders.filter((o) => o.id !== orderId);
       saveLocalDb(db);
       return { ok: true };
     },
 
-    // Coupons
     async getCoupons() {
       await this.init();
       if (this.isLive()) {
         const res = await this._request('coupons');
         return res.coupons || [];
       }
+      await requireLocalAdmin();
       return loadLocalDb().coupons || [];
     },
 
@@ -439,8 +703,9 @@
         const res = await this._request('coupons', { method: 'POST', body: JSON.stringify(payload) });
         return res.coupon;
       }
+      await requireLocalAdmin();
       const db = loadLocalDb();
-      const code = String(payload.code || '').trim().toUpperCase();
+      const code = String(payload.code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
       if (!code) throw new Error('Coupon code is required.');
       if (db.coupons.some((c) => c.code.toUpperCase() === code)) throw new Error('Coupon code already exists.');
       const coupon = {
@@ -465,6 +730,7 @@
         });
         return res.coupon;
       }
+      await requireLocalAdmin();
       const db = loadLocalDb();
       const c = db.coupons.find((x) => x.code.toLowerCase() === code.toLowerCase());
       if (!c) throw new Error('Coupon not found.');
@@ -478,18 +744,19 @@
       if (this.isLive()) {
         return this._request(`coupons/${encodeURIComponent(code)}`, { method: 'DELETE' });
       }
+      await requireLocalAdmin();
       const db = loadLocalDb();
       db.coupons = db.coupons.filter((c) => c.code.toLowerCase() !== code.toLowerCase());
       saveLocalDb(db);
       return { ok: true };
     },
 
-    // Analytics Stats
     async getStats() {
       await this.init();
       if (this.isLive()) {
         return this._request('stats');
       }
+      await requireLocalAdmin();
       const db = loadLocalDb();
       const statusCounts = { Pending: 0, Processing: 0, Shipped: 0, Delivered: 0, Cancelled: 0 };
       let revenue = 0;
@@ -509,13 +776,13 @@
       };
     },
 
-    // Backup / Restore / Factory Reset
     async exportDb() {
       await this.init();
       if (this.isLive()) {
         const res = await this._request('db/export');
         return res.data;
       }
+      await requireLocalAdmin();
       const { users, ...exportData } = loadLocalDb();
       return exportData;
     },
@@ -528,6 +795,7 @@
       if (this.isLive()) {
         return this._request('db/import', { method: 'POST', body: JSON.stringify({ data }) });
       }
+      await requireLocalAdmin();
       const db = loadLocalDb();
       db.products = data.products;
       if (data.categories) db.categories = data.categories;
