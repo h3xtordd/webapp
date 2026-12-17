@@ -1,0 +1,19 @@
+{
+  "name": "nexus-techshop-fullstack",
+  "version": "1.0.0",
+  "description": "Full-Stack TechShop E-Commerce Web Application with Storefront, Admin Console, Image Upload, and Dual-Mode PHP/Node/Static Backend",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "start:php": "php -S localhost:8080 backend/router.php"
+  },
+  "keywords": [
+    "ecommerce",
+    "techshop",
+    "fullstack",
+    "admin-dashboard",
+    "bento-grid",
+    "modern-css"
+  ],
+  "license": "MIT"
+}

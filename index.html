@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS // TECH — Next-Gen Hardware & Precision Electronics</title>
+  <meta name="description" content="Flagship laptops, GPUs, QD-OLED displays, custom Hall-Effect keyboards, and titanium mobile hardware." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- =====================================================================
+       STICKY COMMAND HEADER
+       ===================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" aria-label="NEXUS TECH Home">
+        <span class="brand-mark">NX</span>
+        <span>NEXUS <span class="brand-slash">//</span> TECH</span>
+      </a>
+
+      <!-- Live Search with Instant Preview -->
+      <div class="search-wrapper">
+        <div class="search-input-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="globalSearchInput" placeholder="Search GPUs, OLED laptops, keyboards, SKU..." autocomplete="off" />
+          <span class="kbd-hint">/</span>
+        </div>
+        <div class="search-dropdown" id="searchDropdown" role="listbox"></div>
+      </div>
+
+      <!-- Actions -->
+      <div class="header-actions">
+        <button class="btn btn-secondary btn-sm" id="openTrackModalBtn" title="Track an Order">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+          <span>Track Order</span>
+        </button>
+
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle Dark / Light Theme" aria-label="Toggle Theme">
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="accountBtn" title="Customer Account" aria-label="Account">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="wishlistDrawerBtn" title="Saved Wishlist" aria-label="Wishlist">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span class="badge-count hidden" id="wishlistCountBadge">0</span>
+        </button>
+
+        <button class="icon-btn" id="cartDrawerBtn" title="Shopping Cart" aria-label="Shopping Cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span class="badge-count" id="cartCountBadge">0</span>
+        </button>
+
+        <a href="admin.html" class="btn btn-primary btn-sm" title="Open Admin Backend Console">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Admin</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       BENTO HERO SHOWCASE
+       ===================================================================== -->
+  <main>
+    <section class="bento-section">
+      <div class="container">
+        <div class="bento-grid">
+          <!-- Main 2x2 Flagship Card -->
+          <article class="bento-card bento-hero-main">
+            <img src="assets/images/hero-setup.png" alt="Nexus Flagship Desk Setup" class="bento-hero-bg" />
+            <div class="bento-hero-overlay"></div>
+            <div class="bento-hero-content">
+              <div>
+                <span class="pill-badge pill-accent">2026 ARCHITECT SERIES</span>
+              </div>
+              <h1 class="bento-hero-title">
+                Precision Silicon.<br />
+                <span class="text-gradient">Zero Compromise.</span>
+              </h1>
+              <p class="text-secondary" style="max-width: 470px;">
+                Custom-binned GPUs, 240Hz Tandem QD-OLED workstations, and CNC Hall-Effect peripherals built for engineers, creators, and esports pros.
+              </p>
+              <div class="flex items-center gap-2 mt-1" style="flex-wrap: wrap;">
+                <a href="#catalogAnchor" class="btn btn-gradient">
+                  <span>Shop Hardware</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </a>
+                <button class="btn btn-secondary" id="heroInspectFlagshipBtn" style="background: rgba(255,255,255,0.09); color: #fff; border-color: rgba(255,255,255,0.2);">
+                  Configure Blade 16 Pro
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Top Side Bento: Active Promo Codes -->
+          <article class="bento-card bento-side-top">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="pill-badge pill-warning">BUILDER REBATE</span>
+                <span class="text-mono text-xs text-muted" id="promoCountdown">ENDS IN 14:42:19</span>
+              </div>
+              <h2 style="font-size: 1.3rem; font-weight: 800; margin-top: 0.75rem;">Instant 10% – 20% Off</h2>
+              <p class="text-sm text-secondary mt-1">
+                Apply code <strong class="text-mono" style="color: var(--accent-cyan);">NEXUS10</strong> on orders $100+ or <strong class="text-mono" style="color: var(--accent-cyan);">VIP20</strong> on $1,500+ builds.
+              </p>
+            </div>
+            <div class="flex items-center gap-2 mt-2">
+              <button class="btn btn-secondary btn-sm" data-copy-code="NEXUS10">Copy NEXUS10</button>
+              <button class="btn btn-secondary btn-sm" data-copy-code="VIP20">Copy VIP20</button>
+            </div>
+          </article>
+
+          <!-- Bottom Side Bento: Telemetry & Architecture Status -->
+          <article class="bento-card bento-side-bottom">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="pill-badge pill-success">NEXUS SHIELD</span>
+                <span class="flex items-center gap-1 text-xs text-muted">
+                  <span class="status-dot"></span>
+                  <span id="engineStatusLabel">Initializing...</span>
+                </span>
+              </div>
+              <h2 style="font-size: 1.25rem; font-weight: 800; margin-top: 0.75rem;">Free Express Air $500+</h2>
+              <p class="text-sm text-secondary mt-1">
+                Every system ships insured with 3-Year Zero-Dead-Pixel & Burn-In Shield coverage and real-time order telemetry.
+              </p>
+            </div>
+            <div class="flex items-center justify-between mt-2 text-xs text-mono text-muted">
+              <span>✓ 30-DAY BENCHMARK TRIAL</span>
+              <span>✓ REAL-TIME STOCK</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         INTERACTIVE HARDWARE CATALOG
+         ===================================================================== -->
+    <section class="catalog-section" id="catalogAnchor">
+      <div class="container">
+        <div class="flex items-center justify-between mb-2" style="margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+          <div>
+            <h2 style="font-size: var(--fs-h2); font-weight: 800; letter-spacing: -0.02em;">Hardware Catalog</h2>
+            <p class="text-sm text-secondary" id="catalogResultSummary">Loading precision components...</p>
+          </div>
+          <div class="text-xs text-mono text-muted" id="welcomeUserBanner"></div>
+        </div>
+
+        <!-- Category Filter Strip -->
+        <div class="category-strip" id="categoryStrip" role="tablist" aria-label="Product Categories"></div>
+
+        <!-- Filter & Sort Toolbar -->
+        <div class="catalog-toolbar">
+          <div class="toolbar-group">
+            <label class="flex items-center gap-2 text-sm">
+              <span class="text-muted text-xs font-bold">MAX PRICE:</span>
+              <input type="range" id="priceRangeInput" min="100" max="3000" step="50" value="3000" style="accent-color: var(--accent-primary); width: 130px;" />
+              <span class="text-mono font-bold" id="priceRangeLabel">$3,000</span>
+            </label>
+
+            <label class="flex items-center gap-1 text-sm" style="cursor: pointer;">
+              <input type="checkbox" id="inStockOnlyCheck" style="accent-color: var(--accent-primary);" />
+              <span>In-Stock Only</span>
+            </label>
+          </div>
+
+          <div class="toolbar-group">
+            <select id="sortSelect" class="form-control" style="width: auto; padding-block: 0.42rem;">
+              <option value="featured">Sort: Featured First</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Top Rated</option>
+              <option value="name">Name: A – Z</option>
+            </select>
+
+            <div class="flex items-center gap-1" role="group" aria-label="Layout View">
+              <button class="icon-btn" id="gridViewBtn" title="Bento Grid View" style="width: 36px; height: 36px; border-color: var(--accent-primary);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+              </button>
+              <button class="icon-btn" id="listViewBtn" title="Container-Query Wide List View" style="width: 36px; height: 36px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product Cards Grid -->
+        <div class="catalog-grid" id="catalogGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       SITE FOOTER
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-logo">
+            <span class="brand-mark">NX</span>
+            <span>NEXUS <span class="brand-slash">//</span> TECH</span>
+          </div>
+          <p class="text-sm text-secondary mt-2" style="max-width: 360px;">
+            Next-generation hardware storefront & real-time inventory platform engineered with modern CSS Cascade Layers, Container Queries, and Dual-Mode REST architecture.
+          </p>
+        </div>
+        <div>
+          <h3 class="text-xs font-bold text-muted" style="text-transform: uppercase; letter-spacing: 0.06em;">Categories</h3>
+          <ul class="mt-2 flex" style="flex-direction: column; gap: 0.45rem; font-size: var(--fs-sm);">
+            <li><a href="#catalogAnchor" data-footer-cat="laptops" class="text-secondary">OLED Workstations</a></li>
+            <li><a href="#catalogAnchor" data-footer-cat="components" class="text-secondary">RTX GPUs & Gen5 Storage</a></li>
+            <li><a href="#catalogAnchor" data-footer-cat="monitors" class="text-secondary">240Hz QD-OLED Displays</a></li>
+            <li><a href="#catalogAnchor" data-footer-cat="peripherals" class="text-secondary">Hall-Effect Keyboards</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-xs font-bold text-muted" style="text-transform: uppercase; letter-spacing: 0.06em;">Customer Care</h3>
+          <ul class="mt-2 flex" style="flex-direction: column; gap: 0.45rem; font-size: var(--fs-sm);">
+            <li><button class="text-secondary" id="footerTrackBtn">Order Lookup & Tracking</button></li>
+            <li><button class="text-secondary" id="footerAccountBtn">Customer Portal</button></li>
+            <li><a href="admin.html" class="text-secondary">Admin Management Console</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-xs font-bold text-muted" style="text-transform: uppercase; letter-spacing: 0.06em;">Hardware Dispatch</h3>
+          <p class="text-sm text-secondary mt-2">Get notified on flagship GPU restocks and limited CNC keyboard group-buys.</p>
+          <form id="newsletterForm" class="flex gap-1 mt-2">
+            <input type="email" class="form-control" placeholder="engineer@domain.com" required />
+            <button type="submit" class="btn btn-primary btn-sm">Join</button>
+          </form>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 NEXUS // TECH Hardware Systems. All rights reserved.</span>
+        <span class="text-mono text-xs">PCI-DSS Ready • 256-Bit Encrypted Checkout</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       SHARED BACKDROP & FLOATING COMPARE DOCK
+       ===================================================================== -->
+  <div class="backdrop" id="globalBackdrop"></div>
+
+  <div class="compare-dock" id="compareDock">
+    <span class="text-sm font-bold"><span id="compareCountText">0</span> items selected to compare</span>
+    <div class="flex items-center gap-1">
+      <button class="btn btn-primary btn-sm" id="openCompareModalBtn">Compare Specs</button>
+      <button class="btn btn-ghost btn-sm" id="clearCompareBtn">Clear</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       CART SLIDE-OVER DRAWER
+       ===================================================================== -->
+  <aside class="drawer" id="cartDrawer" aria-label="Shopping Cart">
+    <div class="drawer-header">
+      <h2 style="font-size: 1.1rem; font-weight: 800;">Your Build Cart (<span id="cartHeaderCount">0</span>)</h2>
+      <button class="icon-btn" data-close-overlay aria-label="Close Cart" style="width: 34px; height: 34px;">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div id="freeShipBanner" class="p-2 mb-2" style="padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); background: var(--bg-elevated); border: 1px solid var(--border-subtle); font-size: var(--fs-xs); margin-bottom: 0.85rem;"></div>
+      <div id="cartItemsContainer"></div>
+
+      <!-- Promo Code Box -->
+      <div id="cartPromoSection" class="mt-3">
+        <label class="form-label">Promo / Rebate Code</label>
+        <div class="flex gap-1 mt-1">
+          <input type="text" id="couponInput" class="form-control text-mono" placeholder="e.g. NEXUS10" style="text-transform: uppercase;" />
+          <button class="btn btn-secondary btn-sm" id="applyCouponBtn">Apply</button>
+        </div>
+        <div id="activeCouponBadge" class="mt-1 text-xs"></div>
+      </div>
+    </div>
+    <div class="drawer-footer" id="cartFooter">
+      <div class="flex justify-between text-sm">
+        <span class="text-secondary">Subtotal</span>
+        <span class="text-mono font-bold" id="cartSubtotalVal">$0.00</span>
+      </div>
+      <div class="flex justify-between text-sm mt-1 hidden" id="cartDiscountRow">
+        <span style="color: var(--success);">Promo Discount</span>
+        <span class="text-mono font-bold" style="color: var(--success);" id="cartDiscountVal">-$0.00</span>
+      </div>
+      <div class="flex justify-between mt-2" style="font-size: 1.1rem; font-weight: 800; padding-top: 0.65rem; border-top: 1px solid var(--border-subtle);">
+        <span>Estimated Total</span>
+        <span class="text-mono" id="cartTotalVal">$0.00</span>
+      </div>
+      <button class="btn btn-gradient w-full mt-2" id="proceedCheckoutBtn">
+        <span>Proceed to Secure Checkout</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       WISHLIST SLIDE-OVER DRAWER
+       ===================================================================== -->
+  <aside class="drawer" id="wishlistDrawer" aria-label="Saved Wishlist">
+    <div class="drawer-header">
+      <h2 style="font-size: 1.1rem; font-weight: 800;">Saved Hardware</h2>
+      <button class="icon-btn" data-close-overlay aria-label="Close Wishlist" style="width: 34px; height: 34px;">✕</button>
+    </div>
+    <div class="drawer-body" id="wishlistItemsContainer"></div>
+  </aside>
+
+  <!-- =====================================================================
+       PRODUCT DETAIL & SPEC CONFIGURATOR MODAL
+       ===================================================================== -->
+  <div class="modal-wrap" id="productModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="text-mono text-xs text-muted" id="modalProdSku">SKU</span>
+        <button class="icon-btn" data-close-overlay aria-label="Close Modal" style="width: 34px; height: 34px;">✕</button>
+      </div>
+      <div class="modal-body" id="productModalBody"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       COMPARE SPECS MODAL
+       ===================================================================== -->
+  <div class="modal-wrap" id="compareModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 style="font-size: 1.15rem; font-weight: 800;">Side-by-Side Hardware Comparison</h2>
+        <button class="icon-btn" data-close-overlay aria-label="Close Modal" style="width: 34px; height: 34px;">✕</button>
+      </div>
+      <div class="modal-body" id="compareModalBody"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       FRICTIONLESS CHECKOUT & ORDER CONFIRMATION MODAL
+       ===================================================================== -->
+  <div class="modal-wrap" id="checkoutModal" role="dialog" aria-modal="true">
+    <div class="modal-card modal-md">
+      <div class="modal-header">
+        <h2 style="font-size: 1.15rem; font-weight: 800;" id="checkoutModalTitle">Secure Hardware Checkout</h2>
+        <button class="icon-btn" data-close-overlay aria-label="Close Checkout" style="width: 34px; height: 34px;">✕</button>
+      </div>
+      <div class="modal-body" id="checkoutModalBody"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       ORDER TRACKING & HISTORY MODAL
+       ===================================================================== -->
+  <div class="modal-wrap" id="trackModal" role="dialog" aria-modal="true">
+    <div class="modal-card modal-md">
+      <div class="modal-header">
+        <h2 style="font-size: 1.15rem; font-weight: 800;">Order Telemetry & Lookup</h2>
+        <button class="icon-btn" data-close-overlay aria-label="Close Tracking" style="width: 34px; height: 34px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="orderLookupForm" class="flex gap-2" style="flex-wrap: wrap;">
+          <input type="text" id="trackOrderIdInput" class="form-control text-mono" placeholder="Enter Order ID (e.g. NX-2026-8492) or Email..." style="flex: 1 1 260px;" required />
+          <button type="submit" class="btn btn-primary">Track Order</button>
+        </form>
+        <div class="text-xs text-muted mt-1">
+          Demo Order IDs you can test right now:
+          <button type="button" class="text-mono" style="color: var(--accent-cyan); text-decoration: underline;" data-sample-order="NX-2026-8492">NX-2026-8492</button>,
+          <button type="button" class="text-mono" style="color: var(--accent-cyan); text-decoration: underline;" data-sample-order="NX-2026-8455">NX-2026-8455</button>,
+          <button type="button" class="text-mono" style="color: var(--accent-cyan); text-decoration: underline;" data-sample-order="NX-2026-8410">NX-2026-8410</button>
+        </div>
+        <div id="trackResultContainer" class="mt-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       CUSTOMER ACCOUNT (LOGIN / REGISTER) MODAL
+       ===================================================================== -->
+  <div class="modal-wrap" id="accountModal" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 style="font-size: 1.1rem; font-weight: 800;" id="accountModalTitle">NEXUS Account</h2>
+        <button class="icon-btn" data-close-overlay aria-label="Close Account" style="width: 34px; height: 34px;">✕</button>
+      </div>
+      <div class="modal-body" id="accountModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/seed-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/store.js"></script>
+</body>
+</html>
